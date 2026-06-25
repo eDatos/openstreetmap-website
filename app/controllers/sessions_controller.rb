@@ -25,6 +25,13 @@ class SessionsController < ApplicationController
   end
 
   def create
+    # Custom-OSM (EDATOS-5806): SSO-only. When CAS is enabled, local password authentication is
+    # disabled; all interactive access goes through the CAS provider.
+    if Settings.key?(:cas_oidc_issuer)
+      redirect_to login_path(:referer => params[:referer])
+      return
+    end
+
     session[:remember_me] = params[:remember_me] == "yes"
 
     referer = safe_referer(params[:referer]) if params[:referer]

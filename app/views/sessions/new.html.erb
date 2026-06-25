@@ -11,7 +11,7 @@
   <% end %>
 
   <div class="d-flex align-items-end">
-    <% unless @hide_signup %>
+    <% unless @hide_signup || Settings.key?(:cas_oidc_issuer) %>
       <ul class="nav nav-tabs fs-6">
         <li class="nav-item">
           <%= link_to t("sessions.new.tab_title"), "#", :class => "nav-link active" %>
@@ -46,23 +46,29 @@
   </div>
 <% end %>
 
-<%= bootstrap_form_tag(:action => "login", :html => { :id => "login_form" }) do |f| %>
-  <%= hidden_field_tag("referer", h(params[:referer]), :autocomplete => "off") %>
-
-  <%= f.text_field :username, :label => t(".email or username"), :autofocus => true, :value => params[:username] %>
-
-  <%= f.password_field :password, :label => t(".password"), :autocomplete => "on", :value => "" %>
-
-  <div class="d-flex flex-wrap column-gap-3 justify-content-between align-items-baseline mb-2">
-    <%= f.form_group do %>
-      <%= f.check_box :remember_me, { :label => t(".remember"), :checked => (params[:remember_me] == "true") }, "yes" %>
-      <%= f.primary t(".login_button") %>
-    <% end %>
-    <small><%= link_to(t(".lost password link"), user_forgot_password_path) %></small>
-  </div>
-<% end %>
-
-<% unless @preferred_auth_provider or Auth.providers.empty? %>
-  <%= render :partial => "shared/section_divider", :locals => { :text => t(".with external") } %>
+<% if Settings.key?(:cas_oidc_issuer) %>
+  <%# Custom-OSM (EDATOS-5806): SSO-only via CAS — local password login is disabled. %>
+  <p class="text-center text-body-secondary"><%= t(".cas_prompt") %></p>
   <%= render :partial => "auth_providers" %>
+<% else %>
+  <%= bootstrap_form_tag(:action => "login", :html => { :id => "login_form" }) do |f| %>
+    <%= hidden_field_tag("referer", h(params[:referer]), :autocomplete => "off") %>
+
+    <%= f.text_field :username, :label => t(".email or username"), :autofocus => true, :value => params[:username] %>
+
+    <%= f.password_field :password, :label => t(".password"), :autocomplete => "on", :value => "" %>
+
+    <div class="d-flex flex-wrap column-gap-3 justify-content-between align-items-baseline mb-2">
+      <%= f.form_group do %>
+        <%= f.check_box :remember_me, { :label => t(".remember"), :checked => (params[:remember_me] == "true") }, "yes" %>
+        <%= f.primary t(".login_button") %>
+      <% end %>
+      <small><%= link_to(t(".lost password link"), user_forgot_password_path) %></small>
+    </div>
+  <% end %>
+
+  <% unless @preferred_auth_provider or Auth.providers.empty? %>
+    <%= render :partial => "shared/section_divider", :locals => { :text => t(".with external") } %>
+    <%= render :partial => "auth_providers" %>
+  <% end %>
 <% end %>

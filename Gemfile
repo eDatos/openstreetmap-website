@@ -85,6 +85,8 @@ gem "omniauth-google-oauth2"
 gem "omniauth-mediawiki"
 gem "omniauth-microsoft_graph"
 gem "omniauth-rails_csrf_protection"
+# OpenID Connect strategy — used to authenticate against the corporate CAS (Custom-OSM)
+gem "omniauth_openid_connect"
 
 # Doorkeeper for OAuth2
 gem "doorkeeper"

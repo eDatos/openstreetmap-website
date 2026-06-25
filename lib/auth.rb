@@ -2,6 +2,7 @@
 
 module Auth
   @providers = []
+  @providers << "cas" if Settings.key?(:cas_oidc_issuer)
   @providers << "google" if Settings.key?(:google_auth_id)
   @providers << "apple" if Settings.key?(:apple_auth_id)
   @providers << "facebook" if Settings.key?(:facebook_auth_id)

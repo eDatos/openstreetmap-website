@@ -211,6 +211,21 @@ linkify:
 #apple_team_id: ""
 #apple_key_id: ""
 #apple_private_key: ""
+# CAS / OIDC authentication (Custom-OSM, EDATOS-5806). The connection values below are rendered at
+# runtime from deploy.env into config/settings.local.yml by osm-seed's start.sh. The CAS provider is
+# only registered when cas_oidc_issuer is present, so leaving these commented disables CAS.
+#cas_oidc_issuer: ""
+#cas_oidc_client_id: ""
+#cas_oidc_client_secret: ""
+#cas_oidc_redirect_uri: ""
+# CAS behaviour (safe defaults; overridable from deploy.env). The acl claim is a list of
+# "<cas_app_code>#<ROLE>" strings; a user with no role for cas_app_code is denied access.
+cas_oidc_scope: ["openid", "profile", "groups"]
+cas_app_code: "CAPTURA_GEO"
+cas_acl_claim: "acl"
+cas_role_admin: "ADMINISTRADOR"
+cas_role_osmcha: "TECNICO_PRODUCCION"
+cas_role_mapper: "GESTOR"
 # Thunderforest authentication details
 #thunderforest_key: ""
 # Tracestrack authentication details
