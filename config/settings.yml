@@ -224,8 +224,8 @@ cas_oidc_scope: ["openid", "profile", "groups"]
 cas_app_code: "CAPTURA_GEO"
 cas_acl_claim: "acl"
 cas_role_admin: "ADMINISTRADOR"
-cas_role_osmcha: "TECNICO_PRODUCCION"
-cas_role_mapper: "GESTOR"
+cas_role_osmcha: "TECNICO_DIFUSION"
+cas_role_mapper: "TECNICO_PRODUCCION"
 # Thunderforest authentication details
 #thunderforest_key: ""
 # Tracestrack authentication details
