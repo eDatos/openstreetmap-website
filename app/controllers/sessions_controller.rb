@@ -22,6 +22,15 @@ class SessionsController < ApplicationController
     @safe_referer = nil if referer != params[:referer]
 
     parse_oauth_referer referer
+
+    # Custom-OSM (EDATOS-5806): SSO-only via CAS. There is a single way to authenticate, so a clean
+    # visit to /login skips this page entirely and bounces straight to CAS via a bare, layout-less
+    # auto-submitting form (submits before the page paints, so the redirect is transparent — no
+    # intermediate OSM page is shown). We do NOT do this when already logged in or after a login
+    # error: that would loop forever (e.g. an account with no CAPTURA_GEO role).
+    if Settings.key?(:cas_oidc_issuer) && current_user.nil? && flash[:error].blank?
+      render "cas_redirect", :layout => false
+    end
   end
 
   def create

@@ -47,29 +47,14 @@
 <% end %>
 
 <% if Settings.key?(:cas_oidc_issuer) %>
-  <%# Custom-OSM (EDATOS-5806): SSO-only via CAS. The hidden #referer field is required —
-      auth_providers.js / login.js read it to carry the OAuth return URL (and map hash) through the
-      CAS round-trip, so after login the user returns to the pending authorize request (e.g. the
-      OSMCha OAuth flow) instead of the OSM home page. %>
+  <%# Custom-OSM (EDATOS-5806): SSO-only via CAS. A clean visit to /login is intercepted in
+      SessionsController#new and bounced straight to CAS (see sessions/cas_redirect), so this page is
+      only rendered when already logged in or after a login error — just show the CAS button. The
+      #referer field is read by auth_providers.js / login.js to carry the OAuth return URL (and map
+      hash) through the CAS round-trip. %>
   <%= hidden_field_tag("referer", h(params[:referer]), :autocomplete => "off") %>
-  <% if current_user || flash[:error].present? %>
-    <%# Already logged in, or a previous login failed: show the button and do NOT auto-redirect —
-        auto-redirecting on an error would loop forever (e.g. an account with no CAPTURA_GEO role). %>
-    <p class="text-center text-body-secondary"><%= t(".cas_prompt") %></p>
-    <%= render :partial => "auth_providers" %>
-  <% else %>
-    <%# Single auth method: skip this selection page and go straight to CAS. We click the standard
-        CAS button on load, so the referer is attached exactly as a manual click would. The visible
-        button is the fallback when JS is disabled or the auto-click fails. %>
-    <p class="text-center text-body-secondary"><%= t(".cas_redirecting") %></p>
-    <div id="cas_auto" class="text-center"><%= render :partial => "auth_providers" %></div>
-    <%= javascript_tag :nonce => true do %>
-      window.addEventListener("load", function () {
-        var btn = document.querySelector("#cas_auto .auth_button");
-        if (btn) { btn.click(); }
-      });
-    <% end %>
-  <% end %>
+  <p class="text-center text-body-secondary"><%= t(".cas_prompt") %></p>
+  <%= render :partial => "auth_providers" %>
 <% else %>
   <%= bootstrap_form_tag(:action => "login", :html => { :id => "login_form" }) do |f| %>
     <%= hidden_field_tag("referer", h(params[:referer]), :autocomplete => "off") %>
