@@ -47,7 +47,11 @@
 <% end %>
 
 <% if Settings.key?(:cas_oidc_issuer) %>
-  <%# Custom-OSM (EDATOS-5806): SSO-only via CAS — local password login is disabled. %>
+  <%# Custom-OSM (EDATOS-5806): SSO-only via CAS — local password login is disabled. The hidden
+      #referer field is required: auth_providers.js reads it to carry the OAuth return URL through
+      the CAS round-trip, so after login the user goes back to the pending authorize request (e.g.
+      the OSMCha OAuth flow) instead of staying on the OSM home page. %>
+  <%= hidden_field_tag("referer", h(params[:referer]), :autocomplete => "off") %>
   <p class="text-center text-body-secondary"><%= t(".cas_prompt") %></p>
   <%= render :partial => "auth_providers" %>
 <% else %>
