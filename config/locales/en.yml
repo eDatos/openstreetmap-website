@@ -2250,6 +2250,7 @@ en:
       login_button: "Log in"
       with external: "or log in with a third party"
       cas_prompt: "Log in with your corporate account (CAS)"
+      cas_redirecting: "Redirecting to the corporate sign-in (CAS)…"
       or: "or"
       reset_to_login: "Sorry, your password has been expired. Please reset your password to login."
       auth failure: "Sorry, could not log in with those details."

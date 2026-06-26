@@ -2509,6 +2509,7 @@ es:
       login_button: Iniciar sesión
       with external: o inicia sesión con un tercero
       cas_prompt: Inicia sesión con tu cuenta corporativa (CAS)
+      cas_redirecting: Redirigiendo al inicio de sesión corporativo (CAS)…
       or: o
       reset_to_login: Lo sentimos, tu contraseña ha expirado. Por favor, restablece
         tu contraseña para iniciar sesión.
