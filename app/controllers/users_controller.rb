@@ -226,10 +226,12 @@ class UsersController < ApplicationController
   # from the CAS "acl" claim. The claim is a list of "<APP_CODE>#<ROLE>" strings; we return the
   # bare role names (e.g. "ADMINISTRADOR") for our application code only.
   def cas_application_roles(auth_info)
-    prefix = "#{Settings.cas_app_code}#"
+    app_code = Settings.cas_app_code
+    # Entries look like "<APP_CODE>#<ROLE>#" (CAS appends a trailing separator), so split on "#"
+    # and match the application code / role positionally rather than stripping a prefix.
     cas_claim_values(auth_info, Settings.cas_acl_claim).filter_map do |entry|
-      entry = entry.to_s
-      entry[prefix.length..] if entry.start_with?(prefix)
+      parts = entry.to_s.split("#")
+      parts[1] if parts[0] == app_code && parts[1].present?
     end
   end
 
@@ -269,17 +271,20 @@ class UsersController < ApplicationController
     )
     user.pass_crypt = password
     user.pass_crypt_confirmation = password
-    user.status = "active"
     user.terms_seen = true
     user.terms_agreed = Time.now.utc
     user.tou_agreed = Time.now.utc
     user.data_public = true
     user.languages = http_accept_language.user_preferred_languages
 
-    return user if user.save
+    unless user.save
+      logger.warn "CAS auto-provisioning failed for #{user.display_name.inspect}: #{user.errors.full_messages.join(', ')}"
+      return nil
+    end
 
-    logger.warn "CAS auto-provisioning failed for #{user.display_name.inspect}: #{user.errors.full_messages.join(', ')}"
-    nil
+    # status is an AASM column (direct assignment disabled); activate via the event.
+    user.activate!
+    user
   end
 
   ##
