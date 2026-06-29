@@ -28,7 +28,7 @@ class SessionsController < ApplicationController
     # auto-submitting form (submits before the page paints, so the redirect is transparent — no
     # intermediate OSM page is shown). We do NOT do this when already logged in or after a login
     # error: that would loop forever (e.g. an account with no CAPTURA_GEO role).
-    if Settings.key?(:cas_oidc_issuer) && current_user.nil? && flash[:error].blank?
+    if Auth.cas? && current_user.nil? && flash[:error].blank?
       render "cas_redirect", :layout => false
     end
   end
@@ -36,7 +36,7 @@ class SessionsController < ApplicationController
   def create
     # Custom-OSM (EDATOS-5806): SSO-only. When CAS is enabled, local password authentication is
     # disabled; all interactive access goes through the CAS provider.
-    if Settings.key?(:cas_oidc_issuer)
+    if Auth.cas?
       redirect_to login_path(:referer => params[:referer])
       return
     end

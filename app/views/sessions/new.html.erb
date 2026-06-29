@@ -11,7 +11,7 @@
   <% end %>
 
   <div class="d-flex align-items-end">
-    <% unless @hide_signup || Settings.key?(:cas_oidc_issuer) %>
+    <% unless @hide_signup || Auth.cas? %>
       <ul class="nav nav-tabs fs-6">
         <li class="nav-item">
           <%= link_to t("sessions.new.tab_title"), "#", :class => "nav-link active" %>
@@ -46,7 +46,7 @@
   </div>
 <% end %>
 
-<% if Settings.key?(:cas_oidc_issuer) %>
+<% if Auth.cas? %>
   <%# Custom-OSM (EDATOS-5806): SSO-only via CAS. A clean visit to /login is intercepted in
       SessionsController#new and bounced straight to CAS (see sessions/cas_redirect), so this page is
       only rendered when already logged in or after a login error — just show the CAS button. The

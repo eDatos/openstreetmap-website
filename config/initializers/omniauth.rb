@@ -42,5 +42,5 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   provider :microsoft_graph, Settings.microsoft_auth_id, Settings.microsoft_auth_secret, microsoft_options if Settings.key?(:microsoft_auth_id)
   provider :github, Settings.github_auth_id, Settings.github_auth_secret, github_options if Settings.key?(:github_auth_id)
   provider :mediawiki, Settings.wikipedia_auth_id, Settings.wikipedia_auth_secret, wikipedia_options if Settings.key?(:wikipedia_auth_id)
-  provider :openid_connect, cas_options if Settings.key?(:cas_oidc_issuer)
+  provider :openid_connect, cas_options if cas_options
 end
