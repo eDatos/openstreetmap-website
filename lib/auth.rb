@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Auth
-  # Custom-OSM (EDATOS-5806): single predicate for "CAS SSO is enabled", reused by the sessions
+  # EDATOS-5806: single predicate for "CAS SSO is enabled", reused by the sessions
   # controller and the login view so the activation condition lives in one place. Kept on Auth
   # (not the omniauth initializer) so it loads wherever Auth.providers already does.
   def self.cas?

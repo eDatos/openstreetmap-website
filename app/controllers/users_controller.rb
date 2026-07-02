@@ -134,7 +134,7 @@ class UsersController < ApplicationController
     name = auth_info[:info][:name]
     email = auth_info[:info][:email]
 
-    # Custom-OSM (EDATOS-5806): CAS access control. The CAS token carries an "acl" claim with
+    # EDATOS-5806: CAS access control. The CAS token carries an "acl" claim with
     # "<cas_app_code>#<ROLE>" entries; a user without any role for our application is denied.
     if provider == "cas"
       cas_roles = cas_application_roles(auth_info)
@@ -171,7 +171,7 @@ class UsersController < ApplicationController
         user&.update(:auth_provider => provider, :auth_uid => uid)
       end
 
-      # Custom-OSM (EDATOS-5806): SSO-only via CAS. Auto-provision the account on first login
+      # EDATOS-5806: SSO-only via CAS. Auto-provision the account on first login
       # instead of redirecting to the signup form, and reconcile OSM roles from the CAS "acl"
       # on every login so role changes in CAS propagate.
       if provider == "cas"
@@ -222,12 +222,12 @@ class UsersController < ApplicationController
   private
 
   ##
-  # Custom-OSM (EDATOS-5806): roles granted to this application (Settings.cas_app_code) extracted
+  # EDATOS-5806: roles granted to this application (Settings.cas_app_code) extracted
   # from the CAS "acl" claim. The claim is a list of "<APP_CODE>#<ROLE>" strings; we return the
   # bare role names (e.g. "ADMINISTRADOR") for our application code only.
   def cas_application_roles(auth_info)
     app_code = Settings.cas_app_code
-    # Entries look like "<APP_CODE>#<ROLE>#" (CAS appends a trailing separator), so split on "#"
+    # EDATOS-5806: entries look like "<APP_CODE>#<ROLE>#" (CAS appends a trailing separator), so split on "#"
     # and match the application code / role positionally rather than stripping a prefix.
     cas_claim_values(auth_info, Settings.cas_acl_claim).filter_map do |entry|
       parts = entry.to_s.split("#")
@@ -236,7 +236,7 @@ class UsersController < ApplicationController
   end
 
   ##
-  # Read a claim from the omniauth auth hash, preferring the userinfo (extra.raw_info) and falling
+  # EDATOS-5806: read a claim from the omniauth auth hash, preferring the userinfo (extra.raw_info) and falling
   # back to the decoded id_token payload (some IdPs only expose group/acl claims in the id_token).
   def cas_claim_values(auth_info, claim_name)
     raw = auth_info.dig(:extra, :raw_info) || {}
@@ -256,7 +256,7 @@ class UsersController < ApplicationController
   end
 
   ##
-  # Custom-OSM (EDATOS-5806): provision an OSM account for a CAS user on first login. Login is via
+  # EDATOS-5806: provision an OSM account for a CAS user on first login. Login is via
   # CAS, so a random password is stored only to satisfy the model validation (never used).
   def create_cas_user(name, email, uid, auth_info)
     raw = auth_info.dig(:extra, :raw_info) || {}
@@ -282,13 +282,13 @@ class UsersController < ApplicationController
       return nil
     end
 
-    # status is an AASM column (direct assignment disabled); activate via the event.
+    # EDATOS-5806: status is an AASM column (direct assignment disabled); activate via the event.
     user.activate!
     user
   end
 
   ##
-  # Build a URL-safe, unique OSM display name from the CAS login.
+  # EDATOS-5806: build a URL-safe, unique OSM display name from the CAS login.
   def cas_unique_display_name(login)
     base = login.to_s.strip.gsub(/[^[:alnum:]_-]+/, "_").gsub(/\A_+|_+\z/, "")
     base = "user" if base.length < 3
@@ -302,7 +302,7 @@ class UsersController < ApplicationController
   end
 
   ##
-  # Synthesise a valid, unique email when the CAS does not release one (the requested scopes are
+  # EDATOS-5806: synthesise a valid, unique email when the CAS does not release one (the requested scopes are
   # openid/profile/groups, which need not include email).
   def cas_fallback_email(uid, login)
     host = begin
@@ -315,7 +315,7 @@ class UsersController < ApplicationController
   end
 
   ##
-  # Custom-OSM (EDATOS-5806): reconcile native OSM roles from the CAS application roles. Only the
+  # EDATOS-5806: reconcile native OSM roles from the CAS application roles. Only the
   # roles we manage (administrator/moderator) are added/removed; other roles (e.g. importer) are
   # left untouched so they can still be granted manually.
   def assign_cas_roles(user, cas_roles)

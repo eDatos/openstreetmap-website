@@ -23,7 +23,7 @@ class SessionsController < ApplicationController
 
     parse_oauth_referer referer
 
-    # Custom-OSM (EDATOS-5806): SSO-only via CAS. There is a single way to authenticate, so a clean
+    # EDATOS-5806: SSO-only via CAS. There is a single way to authenticate, so a clean
     # visit to /login skips this page entirely and bounces straight to CAS via a bare, layout-less
     # auto-submitting form (submits before the page paints, so the redirect is transparent — no
     # intermediate OSM page is shown). We do NOT do this when already logged in or after a login
@@ -34,7 +34,7 @@ class SessionsController < ApplicationController
   end
 
   def create
-    # Custom-OSM (EDATOS-5806): SSO-only. When CAS is enabled, local password authentication is
+    # EDATOS-5806: SSO-only. When CAS is enabled, local password authentication is
     # disabled; all interactive access goes through the CAS provider.
     if Auth.cas?
       redirect_to login_path(:referer => params[:referer])
@@ -51,7 +51,7 @@ class SessionsController < ApplicationController
   def destroy
     @title = t ".title"
 
-    # Custom-OSM (EDATOS-5806): single logout. With CAS SSO, clearing only the local OSM session
+    # EDATOS-5806: single logout. With CAS SSO, clearing only the local OSM session
     # leaves the CAS session alive, so the next login silently re-authenticates the previous user.
     # We clear the local session and bounce the browser to the CAS global logout (see
     # cas_logout_url) so the CAS SSO session (TGT) is terminated too. We accept GET as well as POST
@@ -81,7 +81,7 @@ class SessionsController < ApplicationController
   private
 
   ##
-  # Custom-OSM (EDATOS-5806): CAS logout URL. The OIDC end_session (/oidc/oidcLogout) does NOT
+  # EDATOS-5806: CAS logout URL. The OIDC end_session (/oidc/oidcLogout) does NOT
   # terminate the CAS SSO session in this Apereo deployment (the browser reaches it with a valid
   # id_token_hint but the TGT survives), so we use the CAS-protocol GLOBAL logout (outside /oidc),
   # which destroys the TGT reliably. Derived from cas_oidc_issuer (no extra config): strip the

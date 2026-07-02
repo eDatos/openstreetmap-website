@@ -47,7 +47,7 @@
 <% end %>
 
 <% if Auth.cas? %>
-  <%# Custom-OSM (EDATOS-5806): SSO-only via CAS. A clean visit to /login is intercepted in
+  <%# EDATOS-5806: SSO-only via CAS. A clean visit to /login is intercepted in
       SessionsController#new and bounced straight to CAS (see sessions/cas_redirect), so this page is
       only rendered when already logged in or after a login error — just show the CAS button. The
       #referer field is read by auth_providers.js / login.js to carry the OAuth return URL (and map

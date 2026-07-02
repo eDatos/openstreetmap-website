@@ -1,4 +1,4 @@
-<%# Custom-OSM (EDATOS-5806): bare, layout-less page that bounces a clean /login visit straight to
+<%# EDATOS-5806: bare, layout-less page that bounces a clean /login visit straight to
     CAS. It POSTs to the omniauth request phase (keeping CSRF protection) and submits on parse, before
     any paint, so the user never sees an intermediate OSM page — the next thing shown is CAS. The
     <noscript> block is the fallback when JavaScript is disabled. %>

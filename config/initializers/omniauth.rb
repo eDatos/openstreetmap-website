@@ -17,7 +17,7 @@ apple_options[:team_id] = Settings.apple_team_id if Settings.key?(:apple_team_id
 apple_options[:key_id] = Settings.apple_key_id if Settings.key?(:apple_key_id)
 apple_options[:pem] = Settings.apple_private_key if Settings.key?(:apple_private_key)
 
-# Custom-OSM (EDATOS-5806): OpenID Connect provider for the corporate CAS. The provider is only
+# EDATOS-5806: OpenID Connect provider for the corporate CAS. The provider is only
 # registered when cas_oidc_issuer is present (rendered into settings.local.yml from deploy.env).
 # Discovery uses <issuer>/.well-known/openid-configuration. The acl-based access control and the
 # CAS -> OSM role mapping are handled in UsersController#auth_success.
