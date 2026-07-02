@@ -51,6 +51,22 @@ class SessionsController < ApplicationController
   def destroy
     @title = t ".title"
 
+    # Custom-OSM (EDATOS-5806): single logout. With CAS SSO, clearing only the local OSM session
+    # leaves the CAS session alive, so the next login silently re-authenticates the previous user.
+    # We clear the local session and bounce the browser to the CAS global logout (see
+    # cas_logout_url) so the CAS SSO session (TGT) is terminated too. We accept GET as well as POST
+    # so OSMCha (which authenticates by delegation through this OSM) can cascade its own logout here
+    # with a plain top-level navigation. In the legacy password-login mode (CAS disabled) the
+    # upstream behaviour is kept untouched.
+    if Auth.cas?
+      session.delete(:pending_user)
+      session.delete(:user)
+      session_expires_automatically
+
+      redirect_to cas_logout_url, :allow_other_host => true
+      return
+    end
+
     if request.post?
       session.delete(:pending_user)
       session.delete(:user)
@@ -63,6 +79,19 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  ##
+  # Custom-OSM (EDATOS-5806): CAS logout URL. The OIDC end_session (/oidc/oidcLogout) does NOT
+  # terminate the CAS SSO session in this Apereo deployment (the browser reaches it with a valid
+  # id_token_hint but the TGT survives), so we use the CAS-protocol GLOBAL logout (outside /oidc),
+  # which destroys the TGT reliably. Derived from cas_oidc_issuer (no extra config): strip the
+  # trailing /oidc and append /logout. `service` is where the CAS returns after logout if it allows
+  # service redirects; otherwise it shows its own logout page (the user is logged out either way).
+  def cas_logout_url
+    base = Settings.cas_oidc_issuer.sub(%r{/oidc/?\z}, "")
+    service = url_for(:controller => "site", :action => "index", :only_path => false)
+    "#{base}/logout?#{{ :service => service }.to_query}"
+  end
 
   ##
   # handle password authentication
