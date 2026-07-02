@@ -109,6 +109,12 @@ OSM = {
       mapParams.zoom = 10;
     } else if (OSM.location) {
       mapParams.bounds = bboxToLatLngBounds(OSM.location);
+    } else if (OSM.defaultLocation) {
+      // EDATOS-5806: deployment default map view (deploy.env DEFAULT_MAP_*), fed at request time via
+      // application_data -> OSM.defaultLocation. Upstream London stays as the last resort below.
+      mapParams.lon = OSM.defaultLocation.lon;
+      mapParams.lat = OSM.defaultLocation.lat;
+      mapParams.zoom = OSM.defaultLocation.zoom;
     } else {
       mapParams.lon = -0.1;
       mapParams.lat = 51.5;

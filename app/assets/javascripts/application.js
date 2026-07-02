@@ -48,6 +48,11 @@
   if (application_data.location) {
     OSM.location = application_data.location;
   }
+
+  // EDATOS-5806: deployment default map view (falls back in OSM.mapParams when no hash/cookie/home).
+  if (application_data.defaultLocation) {
+    OSM.defaultLocation = application_data.defaultLocation;
+  }
 }
 
 /*
