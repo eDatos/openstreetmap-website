@@ -10,6 +10,9 @@ Rails.application.configure do
   connect_src = [:self, "tile.openstreetmap.org", "api.thunderforest.com", "tile.tracestrack.com", "*.openstreetmap.fr", "vector.openstreetmap.org", "api.maptiler.com"]
   img_src = [:self, :data, "www.gravatar.com", "*.wp.com", "tile.openstreetmap.org", "gps.tile.openstreetmap.org", "api.thunderforest.com", "tile.tracestrack.com", "*.openstreetmap.fr"]
   script_src = [:self]
+  # EDATOS-5829: style_src/font_src promoted to arrays so the eDatos navbar host can be appended below.
+  style_src = [:self]
+  font_src = [:self]
 
   connect_src << Settings.matomo["location"] if defined?(Settings.matomo)
   img_src << Settings.matomo["location"] if defined?(Settings.matomo)
@@ -18,11 +21,25 @@ Rails.application.configure do
   img_src << Settings.avatar_storage_url if Settings.key?(:avatar_storage_url)
   img_src << Settings.trace_image_storage_url if Settings.key?(:trace_image_storage_url)
 
+  # EDATOS-5829: allow the external eDatos navbar (MetamacNavBar) assets when configured. The library
+  # loads its own JS/CSS/fonts/images from its origin (and may call it back), so whitelist that host
+  # across the relevant directives. Host derived from Settings.edatos_navbar_url (start.sh <- deploy.env).
+  if Settings.key?(:edatos_navbar_url) && Settings.edatos_navbar_url.present?
+    edatos_navbar_host = URI.parse(Settings.edatos_navbar_url).host
+    if edatos_navbar_host
+      script_src << edatos_navbar_host
+      style_src << edatos_navbar_host
+      font_src << edatos_navbar_host
+      img_src << edatos_navbar_host
+      connect_src << edatos_navbar_host
+    end
+  end
+
   config.content_security_policy do |policy|
     policy.default_src :self
     policy.child_src(:self)
     policy.connect_src(*connect_src)
-    policy.font_src(:self)
+    policy.font_src(*font_src)
     policy.form_action(:self)
     policy.frame_ancestors(:self)
     policy.frame_src(:self)
@@ -32,7 +49,7 @@ Rails.application.configure do
     policy.object_src(:none)
     policy.plugin_types
     policy.script_src(*script_src)
-    policy.style_src(:self)
+    policy.style_src(*style_src)
     policy.worker_src(:blob)
     policy.manifest_src(:self)
     policy.report_uri(Settings.csp_report_url) if Settings.key?(:csp_report_url)

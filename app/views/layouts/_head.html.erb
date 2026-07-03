@@ -13,6 +13,10 @@
   <%= stylesheet_link_tag "print-#{dir}", :media => "print" %>
   <%= stylesheet_link_tag "leaflet-all", :media => "screen, print" %>
   <%= stylesheet_link_tag "maplibre-gl-all", :media => "screen, print" %>
+  <%# EDATOS-5829: external eDatos navbar styles (only when configured) %>
+  <% if Settings.key?(:edatos_navbar_url) && Settings.edatos_navbar_url.present? %>
+    <%= stylesheet_link_tag "edatos-navbar", :media => "screen" %>
+  <% end %>
   <%= yield :head %>
   <%= yield :auto_discovery_link_tag %>
   <%= csrf_meta_tag %>

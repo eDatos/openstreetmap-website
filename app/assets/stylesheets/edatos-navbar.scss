@@ -1,0 +1,36 @@
+// EDATOS-5829: external eDatos navbar (MetamacNavBar) — reserves space above the OSM header.
+// It is an ADDITION (it does not replace the OSM header). This stylesheet is linked from
+// layouts/_head.html.erb only when edatos_navbar_url is configured (start.sh renders it from the
+// deploy.env EDATOS_NAVBAR_URL). Reuses $headerHeight from parameters.scss so the map/edit offset
+// stays in sync with upstream.
+@import "parameters";
+
+$edatos-navbar-height: 70px;
+
+// The bar itself: a fixed strip across the top, above the OSM header and the map chrome.
+#edatos-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: $edatos-navbar-height;
+  z-index: 2000;
+}
+
+// Flowing pages (non-map): reserve the bar's height so the OSM header is not covered.
+body {
+  padding-top: $edatos-navbar-height;
+}
+
+// Map & edit pages pin #content to the viewport at top:$headerHeight; push it below the bar too.
+.map-layout #content,
+.site-edit #content {
+  top: $edatos-navbar-height + $headerHeight;
+}
+
+.metamac-navbar .dropdown-toggle::after {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  margin: 0 !important;
+}

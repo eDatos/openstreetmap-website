@@ -5,6 +5,8 @@
   <%= render "layouts/head", :title => @title, :opengraph_properties => @opengraph_properties %>
   <%= tag.body :class => body_class,
                :data => { :map_theme => current_user&.preferred_color_scheme(:map, :site) } do %>
+    <%# EDATOS-5829: external eDatos navbar above the OSM header (addition, not a replacement) %>
+    <%= render :partial => "layouts/edatos_navbar" %>
     <%= render :partial => "layouts/header", :locals => { :hide_signup => @hide_signup } %>
     <%= render :partial => "layouts/content" %>
     <% if defined?(Settings.matomo) -%>
