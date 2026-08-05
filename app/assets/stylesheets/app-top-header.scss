@@ -1,0 +1,142 @@
+@import "bootstrap/functions";
+@import "bootstrap/variables";
+
+#app-top-header {
+  padding: 0;
+  height: var(--navbar-heigth);
+  background-color: var(--edatos-color-white-100);
+  border-bottom: 1px solid var(--edatos-color-primary-25);
+  font-family: var(--edatos-font-family);
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+
+  /* ==========================================================================
+  Content area
+  ========================================================================== */
+  .navbar-content {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--edatos-spacing-y-lg);
+    min-width: 0;
+    position: relative;
+
+  }
+
+  .navbar-title {
+    margin: 0;
+    font-size: var(--edatos-font-size-md);
+    font-weight: var(--edatos-font-weight-semibold);
+    color: var(--edatos-color-primary-100);
+    font-family: var(--edatos-font-family);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    line-height: 1;
+  }
+
+  .navbar-version {
+    font-size: var(--edatos-font-size-xs);
+    color: var(--edatos-color-primary-50);
+    font-weight: var(--edatos-font-weight-regular);
+  }
+
+  /* ==========================================================================
+  Right-side controls
+  ========================================================================== */
+  .navbar-nav {
+    align-items: center;
+    gap: var(--edatos-spacing-x-lg);
+    flex-direction: row !important;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .nav-link {
+      color: var(--edatos-color-primary-100) !important;
+      font-weight: var(--edatos-font-weight-semibold);
+      font-size: var(--edatos-font-size-sm);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      line-height: 1;
+
+      fa-icon {
+        color: var(--edatos-color-primary-100);
+        font-size: var(--edatos-font-size-md);
+      }
+
+      &:hover,
+      &:focus {
+        color: var(--edatos-color-primary-50) !important;
+
+        fa-icon {
+          color: var(--edatos-color-primary-50);
+        }
+      }
+
+      &.dropdown-toggle::after {
+        border-top-color: var(--edatos-color-primary-100);
+        margin-left: 0.4rem;
+      }
+    }
+
+    .lang-code {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-apps fa-icon {
+      font-size: var(--edatos-font-size-lg);
+    }
+  }
+
+  /* ==========================================================================
+  User avatar
+  ========================================================================== */
+  .user-avatar-link {
+    &.dropdown-toggle::after {
+      display: none;
+    }
+  }
+
+  .user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--edatos-color-primary-50);
+    color: var(--edatos-color-white-100);
+    font-size: var(--edatos-font-size-xs);
+    font-weight: var(--edatos-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  /* ==========================================================================
+  Dropdown menus
+  ========================================================================== */
+  .dropdown-menu {
+    font-family: var(--edatos-font-family);
+    border-radius: var(--edatos-border-radius-sm);
+    border: 1px solid var(--edatos-color-primary-25);
+    margin-top: 0.25rem;
+
+    .dropdown-item {
+      color: var(--edatos-color-primary-100);
+      font-size: var(--edatos-font-size-sm);
+
+      &:hover,
+      &:focus,
+      &.active {
+        background-color: var(--edatos-color-primary-5);
+        color: var(--edatos-color-primary-100);
+      }
+    }
+  }
+}

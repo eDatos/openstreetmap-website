@@ -5,7 +5,9 @@
   <%= javascript_include_tag "turbo", :type => "module" %>
   <%= javascript_include_tag "application" %>
   <%= javascript_include_tag "i18n/#{I18n.locale}" %>
-  <% if current_user&.preferred_color_scheme(:site) %>
+  <%# EDATOS-5774: Alisios forces the light theme -> always load the manual (data-attr) color-mode %>
+  <%# stylesheet, so OSM's prefers-color-scheme dark rules never apply (see data-bs-theme in site.html.erb). %>
+  <% if (Settings.respond_to?(:alisios_theme) && Settings.alisios_theme) || current_user&.preferred_color_scheme(:site) %>
     <%= stylesheet_link_tag "screen-manual-#{dir}", :media => "screen" %>
   <% else %>
     <%= stylesheet_link_tag "screen-auto-#{dir}", :media => "screen" %>
@@ -16,6 +18,12 @@
   <%# EDATOS-5829: external eDatos navbar styles (only when configured) %>
   <% if Settings.key?(:edatos_navbar_url) && Settings.edatos_navbar_url.present? %>
     <%= stylesheet_link_tag "edatos-navbar", :media => "screen" %>
+  <% end %>
+  <%# EDATOS-5774: corporate Alisios theme, linked LAST so it overrides upstream by cascade (only when configured) %>
+  <% if Settings.respond_to?(:alisios_theme) && Settings.alisios_theme %>
+    <%= stylesheet_link_tag "alisios", :media => "screen" %>
+    <%# EDATOS-5774: AppTopHeader navy bar styles (uses the Alisios tokens from alisios.scss) %>
+    <%= stylesheet_link_tag "app-top-header", :media => "screen" %>
   <% end %>
   <%= yield :head %>
   <%= yield :auto_discovery_link_tag %>

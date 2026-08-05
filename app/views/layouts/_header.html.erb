@@ -1,6 +1,9 @@
 <%# locals: (hide_signup:) %>
 
 <header class="d-flex bg-body flex-column flex-md-row h-auto position-relative text-nowrap closed z-3">
+
+  <%# EDATOS-5774: It is wrapped in an `if` block to facilitate merging new upstream versions, since the comment block does not work with comments inside it. %>
+  <% if false %>
   <h1 class="d-flex m-0 align-items-center fw-semibold">
     <a href="<%= root_path %>" class="icon-link gap-1 me-auto text-body-emphasis text-decoration-none geolink">
       <%= image_tag "osm_logo.svg", :alt => t("layouts.logo.alt_text"), :size => 30 %>
@@ -11,6 +14,7 @@
       <i class="bi bi-list lh-1 text-body-secondary"></i>
     </a>
   </h1>
+  <% end %>
   <nav class="primary">
     <%= content_for :header %>
     <div id="edit_tab" class="btn-group w-100">
@@ -45,7 +49,9 @@
         </ul>
       </li>
     </ul>
-
+    
+    <%# EDATOS-5774: It is wrapped in an `if` block to facilitate merging new upstream versions, since the comment block does not work with comments inside it. %>
+    <% if false %>
     <%= render "layouts/select_language_button", :extra_classes => ["d-none d-md-block py-0", { "border-secondary-subtle" => current_user&.id }] %>
     <% if current_user && current_user.id %>
       <div class="d-inline-flex dropdown user-menu logged-in">
@@ -81,6 +87,7 @@
           <%= link_to t(".sign_up"), new_user_path, :class => "btn btn-outline-secondary" %>
         </div>
       <% end %>
+    <% end %>
     <% end %>
   </nav>
 </header>
