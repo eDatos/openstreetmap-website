@@ -211,6 +211,30 @@ linkify:
 #apple_team_id: ""
 #apple_key_id: ""
 #apple_private_key: ""
+# EDATOS-5806: CAS / OIDC authentication. The connection values below are rendered at
+# runtime from deploy.env into config/settings.local.yml by osm-seed's start.sh. The CAS provider is
+# only registered when cas_oidc_issuer is present, so leaving these commented disables CAS.
+#cas_oidc_issuer: ""
+#cas_oidc_client_id: ""
+#cas_oidc_client_secret: ""
+#cas_oidc_redirect_uri: ""
+# EDATOS-5806: CAS behaviour (safe defaults; overridable from deploy.env). The acl claim is a list of
+# "<cas_app_code>#<ROLE>" strings; a user with no role for cas_app_code is denied access.
+cas_oidc_scope: ["openid", "profile", "groups"]
+cas_app_code: "CAPTURA_GEO"
+cas_acl_claim: "acl"
+cas_role_admin: "ADMINISTRADOR"
+cas_role_osmcha: "TECNICO_DIFUSION"
+# EDATOS-5806: cas_role_mapper is documentation-only: a "mapper" maps to no native OSM role (map editing only),
+# so the code never reads this value. Kept to document the full CAS -> OSM role mapping.
+cas_role_mapper: "TECNICO_PRODUCCION"
+# EDATOS-5806: default map view for the deployment region, rendered at runtime into
+# settings.local.yml from deploy.env (DEFAULT_MAP_*) by osm-seed's start.sh, consumed at request
+# time via application_data -> OSM.defaultLocation (see app/assets/javascripts/osm.js.erb).
+# Left commented so the upstream default view (London) applies when the vars are not set.
+#default_map_lat: 28.5
+#default_map_lon: -15.8
+#default_map_zoom: 9
 # Thunderforest authentication details
 #thunderforest_key: ""
 # Tracestrack authentication details

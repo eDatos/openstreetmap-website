@@ -211,6 +211,7 @@ en:
     providers:
       none: None
       openid: OpenID
+      cas: CAS
       google: Google
       apple: Apple
       facebook: Facebook
@@ -2248,6 +2249,8 @@ en:
       lost password link: "Lost your password?"
       login_button: "Log in"
       with external: "or log in with a third party"
+      cas_prompt: "Log in with your corporate account (CAS)"
+      cas_redirecting: "Redirecting to the corporate sign-in (CAS)…"
       or: "or"
       reset_to_login: "Sorry, your password has been expired. Please reset your password to login."
       auth failure: "Sorry, could not log in with those details."
@@ -3066,6 +3069,9 @@ en:
       oauth2_authorizations: OAuth 2 Authorizations
       muted_users: Muted Users
     auth_providers:
+      cas:
+        title: Log in with CAS
+        alt: CAS logo
       google:
         title: Log in with Google
         alt: Google logo
@@ -3367,6 +3373,8 @@ en:
       support: support
       automatically_suspended: Sorry, your account has been automatically suspended due to suspicious activity.
       contact_support_html: This decision will be reviewed by an administrator shortly, or you may contact %{support_link} if you wish to discuss this.
+    auth_success:
+      cas_access_denied: "Access denied: your account has no role for this application."
     auth_failure:
       connection_failed: Connection to authentication provider failed
       invalid_credentials: Invalid authentication credentials

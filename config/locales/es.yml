@@ -329,6 +329,7 @@ es:
     providers:
       none: Ninguno
       openid: OpenID
+      cas: CAS
       google: Google
       apple: Apple
       facebook: Facebook
@@ -2507,6 +2508,8 @@ es:
       lost password link: ¿Has perdido tu contraseña?
       login_button: Iniciar sesión
       with external: o inicia sesión con un tercero
+      cas_prompt: Inicia sesión con tu cuenta corporativa (CAS)
+      cas_redirecting: Redirigiendo al inicio de sesión corporativo (CAS)…
       or: o
       reset_to_login: Lo sentimos, tu contraseña ha expirado. Por favor, restablece
         tu contraseña para iniciar sesión.
@@ -3330,6 +3333,9 @@ es:
       oauth2_authorizations: Autorizaciones de OAuth 2
       muted_users: Usuarios silenciados
     auth_providers:
+      cas:
+        title: Inicia sesión con CAS
+        alt: Logotipo de CAS
       google:
         title: Inicia sesión con Google
         alt: Logotipo de Google
@@ -3652,6 +3658,8 @@ es:
       contact_support_html: Esta decisión será revisada por un administrador en breve,
         o puedes ponerte en contacto con %{support_link} si deseas discutir sobre
         esto.
+    auth_success:
+      cas_access_denied: 'Acceso denegado: tu cuenta no tiene ningún rol para esta aplicación.'
     auth_failure:
       connection_failed: Falló la conexión con el proveedor de autentificación
       invalid_credentials: Datos de autentificación no válidos

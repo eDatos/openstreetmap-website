@@ -17,6 +17,24 @@ apple_options[:team_id] = Settings.apple_team_id if Settings.key?(:apple_team_id
 apple_options[:key_id] = Settings.apple_key_id if Settings.key?(:apple_key_id)
 apple_options[:pem] = Settings.apple_private_key if Settings.key?(:apple_private_key)
 
+# EDATOS-5806: OpenID Connect provider for the corporate CAS. The provider is only
+# registered when cas_oidc_issuer is present (rendered into settings.local.yml from deploy.env).
+# Discovery uses <issuer>/.well-known/openid-configuration. The acl-based access control and the
+# CAS -> OSM role mapping are handled in UsersController#auth_success.
+if Settings.key?(:cas_oidc_issuer)
+  cas_options = {
+    :name => "cas",
+    :issuer => Settings.cas_oidc_issuer,
+    :discovery => true,
+    :scope => Array(Settings.cas_oidc_scope).map(&:to_sym),
+    :client_options => {
+      :identifier => Settings.cas_oidc_client_id,
+      :secret => Settings.cas_oidc_client_secret,
+      :redirect_uri => Settings.cas_oidc_redirect_uri
+    }
+  }
+end
+
 Rails.application.config.middleware.use OmniAuth::Builder do
   provider :google_oauth2, Settings.google_auth_id, Settings.google_auth_secret, google_options if Settings.key?(:google_auth_id)
   provider :apple, Settings.apple_auth_id, "", apple_options if Settings.key?(:apple_auth_id)
@@ -24,4 +42,5 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   provider :microsoft_graph, Settings.microsoft_auth_id, Settings.microsoft_auth_secret, microsoft_options if Settings.key?(:microsoft_auth_id)
   provider :github, Settings.github_auth_id, Settings.github_auth_secret, github_options if Settings.key?(:github_auth_id)
   provider :mediawiki, Settings.wikipedia_auth_id, Settings.wikipedia_auth_secret, wikipedia_options if Settings.key?(:wikipedia_auth_id)
+  provider :openid_connect, cas_options if cas_options
 end

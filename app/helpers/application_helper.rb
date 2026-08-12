@@ -78,6 +78,12 @@ module ApplicationHelper
     data[:location] = session[:location] if session[:location]
     data[:oauth_token] = oauth_token.token if oauth_token
 
+    # EDATOS-5806: deployment default map view (region), consumed as the JS fallback in OSM.mapParams.
+    # Rendered into settings.local.yml from deploy.env DEFAULT_MAP_* by osm-seed's start.sh; absent -> upstream London.
+    if Settings.respond_to?(:default_map_lat) && Settings.default_map_lat
+      data[:default_location] = { :lat => Settings.default_map_lat, :lon => Settings.default_map_lon, :zoom => Settings.default_map_zoom }
+    end
+
     data
   end
 

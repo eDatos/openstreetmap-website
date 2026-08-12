@@ -1,0 +1,42 @@
+<%# EDATOS-5806: SSO-only login page, rendered by SessionsController#new instead of
+    upstream's sessions/new (which is left untouched) when CAS is enabled. A clean visit to /login
+    never reaches this page — it is bounced straight to CAS (see sessions/cas_redirect) — so this is
+    only shown when already logged in or after a login error, and it just offers the CAS button.
+    The #referer field is read by auth_providers.js / login.js to carry the OAuth return URL (and
+    map hash) through the CAS round-trip. Translations are shared with sessions.new.*. %>
+<% content_for :head do %>
+  <%= javascript_include_tag "login" %>
+  <%= javascript_include_tag "auth_providers" %>
+<% end %>
+
+<% content_for :heading_class, "pb-0" %>
+
+<% content_for :heading do %>
+  <% if @client_app_name %>
+    <p class="text-center text-body-secondary fs-6 py-2 mb-0 bg-body"><%= t("sessions.new.login_to_authorize_html", :client_app_name => @client_app_name) %></p>
+  <% end %>
+
+  <div class="d-flex align-items-end">
+    <div class="flex-grow-1 header-illustration new-user-main"></div>
+  </div>
+<% end %>
+
+<% if current_user %>
+  <div class="alert alert-warning pb-0">
+    <p>
+      <%= t "sessions.new.already_logged_in_html", :user => tag.strong(current_user.display_name) %>
+    </p>
+    <% if @safe_referer %>
+      <p>
+        <%= t "sessions.new.access_another_page" %>
+      </p>
+      <p class="text-center">
+        <%= link_to t("sessions.new.visit_referring_page"), @safe_referer, :id => "referer_link", :class => "btn btn-warning" %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
+<%= hidden_field_tag("referer", h(params[:referer]), :autocomplete => "off") %>
+<p class="text-center text-body-secondary"><%= t("sessions.new.cas_prompt") %></p>
+<%= render :partial => "auth_providers" %>
