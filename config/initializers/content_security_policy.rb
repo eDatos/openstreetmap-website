@@ -35,6 +35,18 @@ Rails.application.configure do
     end
   end
 
+  # EDATOS-5831: allow the eDatos design-system token sheet (--edatos-* custom properties + the Open
+  # Sans / Blogger Sans @font-face rules) when configured. It is only a stylesheet pulling webfonts,
+  # so style_src/font_src suffice. Its host is derived independently of the navbar's: both usually
+  # coincide, but the token sheet may well live on another origin.
+  if Settings.key?(:edatos_theme_css_url) && Settings.edatos_theme_css_url.present?
+    edatos_theme_css_host = URI.parse(Settings.edatos_theme_css_url).host
+    if edatos_theme_css_host
+      style_src << edatos_theme_css_host unless style_src.include?(edatos_theme_css_host)
+      font_src << edatos_theme_css_host unless font_src.include?(edatos_theme_css_host)
+    end
+  end
+
   config.content_security_policy do |policy|
     policy.default_src :self
     policy.child_src(:self)
