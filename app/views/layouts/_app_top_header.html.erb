@@ -21,8 +21,8 @@
           </button>
         </li>
 
-        <%# EDATOS-5774: user control — avatar + logout when logged in (mirrors the Angular account menu); %>
-        <%# a login link when logged out (grid launcher dropped, login kept). %>
+        <%# EDATOS-5774: user control — avatar + account menu when logged in (mirrors the Angular account %>
+        <%# menu); a login link when logged out (grid launcher dropped, login kept). %>
         <% if current_user && current_user.id %>
           <li class="nav-item dropdown">
             <a class="nav-link user-avatar-link dropdown-toggle" href="javascript:void(0);"
@@ -31,6 +31,50 @@
               <span class="user-avatar" aria-hidden="true"><%= current_user.display_name.to_s.scan(/\p{Alpha}+/).first(2).map { |w| w[0] }.join.upcase %></span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="app-top-header-account-menu">
+              <%# EDATOS-5831: this menu is the ONLY entry point left for these pages — they are not in %>
+              <%# secondary_nav_items either — so it mirrors upstream's user menu (layouts/_header), reusing %>
+              <%# its very same routes and i18n keys. Keys are absolute: a relative t(".home") would resolve %>
+              <%# to layouts.app_top_header.home here, which does not exist. %>
+              <li>
+                <%= link_to dashboard_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-speedometer2"></i>
+                  <span><%= t "users.show.my_dashboard" %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to messages_inbox_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-envelope"></i>
+                  <span><%= t "users.show.my messages" %></span>
+                  <span class="badge count-number"><%= number_with_delimiter(current_user.new_messages.size) %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to current_user, :class => "dropdown-item" do %>
+                  <i class="bi bi-person"></i>
+                  <span><%= t "users.show.my profile" %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to account_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-gear"></i>
+                  <span><%= t "users.show.my_account" %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to basic_preferences_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-sliders"></i>
+                  <span><%= t "users.show.my_preferences" %></span>
+                <% end %>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <% if current_user.home_location? %>
+                <li>
+                  <%= link_to account_home_path, :class => "dropdown-item" do %>
+                    <i class="bi bi-house"></i>
+                    <span><%= t "layouts.header.home" %></span>
+                  <% end %>
+                </li>
+              <% end %>
               <li>
                 <%= link_to logout_path(:referer => request.fullpath), :method => "post", :class => "dropdown-item geolink" do %>
                   <i class="bi bi-box-arrow-right"></i>
