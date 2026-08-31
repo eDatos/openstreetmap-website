@@ -1,40 +1,24 @@
-// EDATOS-5774: corporate "Alisios" (ISTAC/eDatos) theme for OSM's own UI. ADDITION, rebase-safe:
-// linked LAST from layouts/_head.html.erb (only when Settings.alisios_theme is on) so it wins by
-// cascade order. It re-themes Bootstrap 5.3 through its runtime --bs-* custom properties plus targeted
-// overrides for colours OSM bakes at compile time. It must NOT touch the external MetamacNavBar
-// (#edatos-navbar / .metamac-navbar): that bar brings its own styles and its layout offsets live in
-// edatos-navbar.scss.
+// EDATOS-5774: corporate "Alisios" (ISTAC/eDatos) theme for OSM's own UI, applied through Bootstrap's
+// --bs-*. ADDITION: linked LAST from _head.html.erb (Settings.alisios_theme). Never touch #edatos-navbar.
 
 // --- Locally declared values ----------------------------------------------------------------------
-// EDATOS-5831: every colour, font and spacing in this file comes from the external eDatos token sheet
-// (--edatos-*), linked just before this file in layouts/_head.html.erb from
-// Settings.edatos_theme_css_url (deploy.env EDATOS_THEME_CSS_URL) — that sheet is their single source
-// of truth. There is therefore no intermediate --alisios-* palette any more: the tokens are
-// referenced at the point of use, taking the nearest published step whenever the sheet has no exact
-// value. Only what the sheet does not publish *at all* is declared below.
+// EDATOS-5831: every colour, font and spacing comes from the external eDatos sheet (--edatos-*, linked
+// before this file via Settings.edatos_theme_css_url), nearest step where inexact; only gaps live here.
 :root {
-  /* EDATOS-5831: the semantic primary scale in the sheet only has the 100/50/10/5 steps, and
-     app-top-header.scss needs the intermediate one for its hairline borders. Drop this line if the
-     sheet ever publishes the -25 step (it is linked first, so it would no longer win). */
+  /* EDATOS-5831: the sheet's semantic primary scale has only 100/50/10/5 and app-top-header.scss needs
+     this intermediate step. Drop it once the sheet publishes -25 (linked first, so it would lose). */
   --edatos-color-primary-25: var(--edatos-color-gray-40);
 
-  /* EDATOS-5831: heights of the three stacked bars (eDatos navbar / AppTopHeader / OSM's own header).
-     The sheet publishes no height token — its only px values size the navbar icon, the navbar logo
-     and the separator, which mean something else — so these stay literal. app-top-header.scss and
-     edatos-navbar.scss read them. */
+  /* EDATOS-5831: heights of the three stacked bars (eDatos navbar / AppTopHeader / OSM's own header);
+     the sheet has no height token. app-top-header.scss and edatos-navbar.scss read them. */
   --alisios-header-height: 45px;
   --app-top-header-height: 45px;
   --edatos-navbar-height: 70px;
 }
 
 // --- Force the LIGHT theme everywhere -------------------------------------------------------------
-// EDATOS-5831: nearest published token per Bootstrap role. The sheet has no #212529 / #e9ecef /
-// #f8f9fa / #dee2e6 neutrals, so the greys land on the --edatos-color-gray-* ramp (the two
-// translucent upstream values become the opaque grey they composite to over the page background).
-// The *-rgb pairs must stay literal: Bootstrap wants bare "r, g, b" components and the sheet only
-// publishes hex. Hover/pressed states take dark-blue-50 rather than a darker navy: the sheet
-// publishes nothing darker than dark-blue-100, and lightening is its own hover convention (see
-// app-top-header.scss). Binding them to -100 would make hover indistinguishable from the base state.
+// EDATOS-5831: nearest published token per Bootstrap role; hover takes -50, there is no darker navy.
+// The *-rgb triplets colour plain <a> and stay literal: CSS cannot split a var() into r, g, b tokens.
 @mixin alisios-light {
   color-scheme: light;
   --bs-body-bg: var(--edatos-color-gray-5);
@@ -84,8 +68,7 @@
   min-height: 0;
 }
 
-// EDATOS-5831: hover fills with the primary step and the pressed state drops to -50 (see the note on
-// the light-theme mixin above for why the pressed shade lightens instead of darkening).
+// EDATOS-5831: hover fills with the primary step, pressed drops to -50 (see the light-theme mixin).
 .btn-primary,
 .btn-outline-primary,
 .btn-secondary,
@@ -120,11 +103,8 @@ nav.primary .show > .btn-outline-primary.dropdown-toggle {
   border-color: var(--edatos-color-dark-blue-100);
 }
 
-// EDATOS-5831: geometry of an expanded dropdown panel (Figma node 14217:3895) rounded to the nearest
-// spacing step of the sheet — panel padding 10px → -sm (8px), row gap 5px → -xs (6px), row padding
-// 3px → -y-2xs (0.188rem). The row heights and line-heights below have no spacing/line-height token
-// anywhere near them, and the sheet publishes no shadow (nor any translucent) token, so those stay
-// literal.
+// EDATOS-5831: expanded dropdown panel (Figma 14217:3895) snapped to the nearest spacing step: padding
+// 10px → -sm, row gap 5px → -y-xs, row padding 3px → -y-2xs. Row/line heights and the shadow: no token.
 @mixin alisios-dropdown-panel {
   box-sizing: border-box;
   padding: var(--edatos-spacing-y-sm) var(--edatos-spacing-x-sm);
