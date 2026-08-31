@@ -5,54 +5,55 @@
 // (#edatos-navbar / .metamac-navbar): that bar brings its own styles and its layout offsets live in
 // edatos-navbar.scss.
 
-// --- Alisios design tokens (from the Figma "Alisios" variable collection) -------------------------
-// EDATOS-5831: the eDatos design-system tokens these derive from (--edatos-color-*, --edatos-font-*,
-// --edatos-spacing-*, radii, border widths) are NOT declared here. They come from the external eDatos
-// token sheet, linked just before this file in layouts/_head.html.erb from Settings.edatos_theme_css_url
-// (deploy.env EDATOS_THEME_CSS_URL) — that sheet is their single source of truth. Only what it does
-// not publish lives below.
+// --- Locally declared values ----------------------------------------------------------------------
+// EDATOS-5831: every colour, font and spacing in this file comes from the external eDatos token sheet
+// (--edatos-*), linked just before this file in layouts/_head.html.erb from
+// Settings.edatos_theme_css_url (deploy.env EDATOS_THEME_CSS_URL) — that sheet is their single source
+// of truth. There is therefore no intermediate --alisios-* palette any more: the tokens are
+// referenced at the point of use, taking the nearest published step whenever the sheet has no exact
+// value. Only what the sheet does not publish *at all* is declared below.
 :root {
-  --alisios-primary: var(--edatos-color-dark-blue-100);
-  --alisios-primary-hover: #003a63;
-  --alisios-primary-tint: var(--edatos-color-dark-blue-50);
-  --alisios-primary-subtle: var(--edatos-color-dark-blue-10);
-  --alisios-bg-app: var(--edatos-color-gray-5);
-  --alisios-surface: var(--edatos-color-white-100);
-  --alisios-font: var(--edatos-font-family);
-  /* EDATOS-5774: geometry of an expanded dropdown panel (Figma node 14217:3895); no eDatos spacing
-     token matches these two values. */
-  --alisios-dropdown-padding: 10px;
-  --alisios-dropdown-gap: 5px;
+  /* EDATOS-5831: the semantic primary scale in the sheet only has the 100/50/10/5 steps, and
+     app-top-header.scss needs the intermediate one for its hairline borders. Drop this line if the
+     sheet ever publishes the -25 step (it is linked first, so it would no longer win). */
+  --edatos-color-primary-25: var(--edatos-color-gray-40);
+
+  /* EDATOS-5831: heights of the three stacked bars (eDatos navbar / AppTopHeader / OSM's own header).
+     The sheet publishes no height token — its only px values size the navbar icon, the navbar logo
+     and the separator, which mean something else — so these stay literal. app-top-header.scss and
+     edatos-navbar.scss read them. */
   --alisios-header-height: 45px;
   --app-top-header-height: 45px;
   --edatos-navbar-height: 70px;
-
-  /* EDATOS-5831: the eDatos semantic primary scale only has the 100/50/10/5 steps, and
-     app-top-header.scss needs the intermediate one for its hairline borders. Drop this line if the
-     token sheet ever publishes the -25 step (it is linked first, so it would no longer win). */
-  --edatos-color-primary-25: var(--edatos-color-gray-40);
 }
 
 // --- Force the LIGHT theme everywhere -------------------------------------------------------------
+// EDATOS-5831: nearest published token per Bootstrap role. The sheet has no #212529 / #e9ecef /
+// #f8f9fa / #dee2e6 neutrals, so the greys land on the --edatos-color-gray-* ramp (the two
+// translucent upstream values become the opaque grey they composite to over the page background).
+// The *-rgb pairs must stay literal: Bootstrap wants bare "r, g, b" components and the sheet only
+// publishes hex. Hover/pressed states take dark-blue-50 rather than a darker navy: the sheet
+// publishes nothing darker than dark-blue-100, and lightening is its own hover convention (see
+// app-top-header.scss). Binding them to -100 would make hover indistinguishable from the base state.
 @mixin alisios-light {
   color-scheme: light;
-  --bs-body-bg: var(--alisios-bg-app);
-  --bs-body-color: #212529;
-  --bs-emphasis-color: #000000;
-  --bs-emphasis-color-rgb: 0, 0, 0;
-  --bs-secondary-color: rgba(33, 37, 41, 0.75);
-  --bs-secondary-bg: #e9ecef;
-  --bs-tertiary-color: rgba(33, 37, 41, 0.5);
-  --bs-tertiary-bg: #f8f9fa;
-  --bs-border-color: #dee2e6;
+  --bs-body-bg: var(--edatos-color-gray-5);
+  --bs-body-color: var(--edatos-color-gray-80);
+  --bs-emphasis-color: var(--edatos-color-black-100);
+  --bs-emphasis-color-rgb: 0, 0, 0; // --edatos-color-black-100
+  --bs-secondary-color: var(--edatos-color-gray-60);
+  --bs-secondary-bg: var(--edatos-color-gray-10);
+  --bs-tertiary-color: var(--edatos-color-gray-40);
+  --bs-tertiary-bg: var(--edatos-color-gray-5);
+  --bs-border-color: var(--edatos-color-gray-10);
 
-  --bs-primary: var(--alisios-primary);
-  --bs-primary-rgb: 0, 70, 120;
-  --bs-link-color: var(--alisios-primary);
-  --bs-link-color-rgb: 0, 70, 120;
-  --bs-link-hover-color: var(--alisios-primary-hover);
+  --bs-primary: var(--edatos-color-dark-blue-100);
+  --bs-primary-rgb: 0, 70, 120; // --edatos-color-dark-blue-100
+  --bs-link-color: var(--edatos-color-dark-blue-100);
+  --bs-link-color-rgb: 0, 70, 120; // --edatos-color-dark-blue-100
+  --bs-link-hover-color: var(--edatos-color-dark-blue-50);
 
-  --bs-font-sans-serif: var(--alisios-font);
+  --bs-font-sans-serif: var(--edatos-font-family);
 }
 
 :root { @include alisios-light; }
@@ -83,43 +84,50 @@
   min-height: 0;
 }
 
+// EDATOS-5831: hover fills with the primary step and the pressed state drops to -50 (see the note on
+// the light-theme mixin above for why the pressed shade lightens instead of darkening).
 .btn-primary,
 .btn-outline-primary,
 .btn-secondary,
 .btn-outline-secondary {
-  --bs-btn-bg: #ffffff;
-  --bs-btn-border-color: var(--alisios-primary);
-  --bs-btn-color: var(--alisios-primary);
-  --bs-btn-hover-bg: var(--alisios-primary);
-  --bs-btn-hover-border-color: var(--alisios-primary);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-active-bg: var(--alisios-primary-hover);
-  --bs-btn-active-border-color: var(--alisios-primary-hover);
-  --bs-btn-active-color: #ffffff;
-  --bs-btn-disabled-bg: #ffffff;
-  --bs-btn-disabled-border-color: var(--alisios-primary-subtle);
-  --bs-btn-disabled-color: var(--alisios-primary-subtle);
+  --bs-btn-bg: var(--edatos-color-white-100);
+  --bs-btn-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-bg: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-color: var(--edatos-color-white-100);
+  --bs-btn-active-bg: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-border-color: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-color: var(--edatos-color-white-100);
+  --bs-btn-disabled-bg: var(--edatos-color-white-100);
+  --bs-btn-disabled-border-color: var(--edatos-color-dark-blue-10);
+  --bs-btn-disabled-color: var(--edatos-color-dark-blue-10);
 }
 
 nav.primary #edit_tab .btn-outline-primary {
-  --bs-btn-color: var(--alisios-primary);
-  --bs-btn-border-color: var(--alisios-primary);
-  --bs-btn-hover-bg: var(--alisios-primary);
-  --bs-btn-hover-border-color: var(--alisios-primary);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-active-bg: var(--alisios-primary-hover);
-  --bs-btn-active-border-color: var(--alisios-primary-hover);
-  --bs-btn-active-color: #ffffff;
+  --bs-btn-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-bg: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-color: var(--edatos-color-white-100);
+  --bs-btn-active-bg: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-border-color: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-color: var(--edatos-color-white-100);
 }
 
 nav.primary .show > .btn-outline-primary.dropdown-toggle {
-  background-color: var(--alisios-primary);
-  border-color: var(--alisios-primary);
+  background-color: var(--edatos-color-dark-blue-100);
+  border-color: var(--edatos-color-dark-blue-100);
 }
 
+// EDATOS-5831: geometry of an expanded dropdown panel (Figma node 14217:3895) rounded to the nearest
+// spacing step of the sheet — panel padding 10px → -sm (8px), row gap 5px → -xs (6px), row padding
+// 3px → -y-2xs (0.188rem). The row heights and line-heights below have no spacing/line-height token
+// anywhere near them, and the sheet publishes no shadow (nor any translucent) token, so those stay
+// literal.
 @mixin alisios-dropdown-panel {
   box-sizing: border-box;
-  padding: var(--alisios-dropdown-padding);
+  padding: var(--edatos-spacing-y-sm) var(--edatos-spacing-x-sm);
   background-color: var(--edatos-color-white-100);
   border: var(--edatos-border-width-xs) solid var(--edatos-color-dark-blue-100);
   border-radius: var(--edatos-border-radius-sm);
@@ -131,7 +139,7 @@ nav.primary .show > .btn-outline-primary.dropdown-toggle {
 
 @mixin alisios-dropdown-row {
   min-height: 26px;
-  padding: 3px;
+  padding: var(--edatos-spacing-y-2xs);
   border-radius: var(--edatos-border-radius-xs);
   color: var(--edatos-color-dark-blue-100);
   font-size: var(--edatos-font-size-sm);
@@ -151,7 +159,7 @@ nav.primary .show > .btn-outline-primary.dropdown-toggle {
 }
 
 @mixin alisios-dropdown-heading {
-  padding: 0 3px;
+  padding: 0 var(--edatos-spacing-y-2xs);
   color: var(--edatos-color-dark-blue-100);
   font-size: var(--edatos-font-size-sm);
   font-weight: var(--edatos-font-weight-semibold);
@@ -166,10 +174,10 @@ nav.primary .show > .btn-outline-primary.dropdown-toggle {
   --bs-dropdown-border-width: var(--edatos-border-width-xs);
   --bs-dropdown-border-radius: var(--edatos-border-radius-sm);
   --bs-dropdown-inner-border-radius: var(--edatos-border-radius-xs);
-  --bs-dropdown-padding-x: var(--alisios-dropdown-padding);
-  --bs-dropdown-padding-y: var(--alisios-dropdown-padding);
-  --bs-dropdown-item-padding-x: 3px;
-  --bs-dropdown-item-padding-y: 3px;
+  --bs-dropdown-padding-x: var(--edatos-spacing-x-sm);
+  --bs-dropdown-padding-y: var(--edatos-spacing-y-sm);
+  --bs-dropdown-item-padding-x: var(--edatos-spacing-y-2xs);
+  --bs-dropdown-item-padding-y: var(--edatos-spacing-y-2xs);
   --bs-dropdown-font-size: var(--edatos-font-size-sm);
   --bs-dropdown-color: var(--edatos-color-dark-blue-100);
   --bs-dropdown-link-color: var(--edatos-color-dark-blue-100);
@@ -202,7 +210,7 @@ nav.primary .show > .btn-outline-primary.dropdown-toggle {
 
   > li + li,
   > .dropdown-item + .dropdown-item {
-    margin-top: var(--alisios-dropdown-gap);
+    margin-top: var(--edatos-spacing-y-xs);
   }
 }
 
@@ -242,17 +250,17 @@ select.form-select {
 
   optgroup > option,
   option + option {
-    margin-top: var(--alisios-dropdown-gap);
+    margin-top: var(--edatos-spacing-y-xs);
   }
 }
 
 header nav.secondary .nav-link {
-  color: var(--alisios-primary) !important;
+  color: var(--edatos-color-dark-blue-100) !important;
   font-size: var(--edatos-font-size-xs); // 12px
 }
 header nav.secondary .nav-link:hover,
 header nav.secondary .nav-link.active {
-  color: var(--alisios-primary-hover) !important;
+  color: var(--edatos-color-dark-blue-50) !important;
 }
 
 header h1 {
@@ -265,14 +273,14 @@ header #edit_tab {
 }
 
 .count-number {
-  background-color: var(--alisios-primary-subtle);
-  color: var(--alisios-primary);
+  background-color: var(--edatos-color-dark-blue-10);
+  color: var(--edatos-color-dark-blue-100);
 }
 
 .leaflet-control.active .control-button {
-  background-color: var(--alisios-primary);
+  background-color: var(--edatos-color-dark-blue-100);
 }
 
 .donate-attr {
-  color: var(--alisios-primary) !important;
+  color: var(--edatos-color-dark-blue-100) !important;
 }
