@@ -129,14 +129,24 @@ module Cas
   end
 
   ##
-  # CAS logout URL. The OIDC end_session (/oidc/oidcLogout) does NOT terminate the CAS SSO session
-  # in this Apereo deployment (the browser reaches it with a valid id_token_hint but the TGT
-  # survives), so we use the CAS-protocol GLOBAL logout (outside /oidc), which destroys the TGT
-  # reliably. Derived from cas_oidc_issuer (no extra config): strip the trailing /oidc and append
-  # /logout. `service` is where the CAS returns after logout if it allows service redirects;
-  # otherwise it shows its own logout page (the user is logged out either way).
+  # EDATOS-5926: CAS-protocol GLOBAL logout, not the OIDC end_session (which does not kill the
+  # SSO here). From the shared metamac.security.cas_service_logout_url. See CLAUDE.md, "Single logout".
   def self.logout_url(service)
+    base = configured_logout_url || derived_logout_url
+    separator = base.include?("?") ? "&" : "?"
+    "#{base}#{separator}#{{ :service => service }.to_query}"
+  end
+
+  def self.configured_logout_url
+    return nil unless Settings.respond_to?(:cas_service_logout_url)
+
+    Settings.cas_service_logout_url.presence
+  end
+
+  ##
+  # EDATOS-5926: fallback for a deployment whose common metadata has no logout key yet.
+  def self.derived_logout_url
     base = Settings.cas_oidc_issuer.sub(%r{/oidc/?\z}, "")
-    "#{base}/logout?#{{ :service => service }.to_query}"
+    "#{base}/logout"
   end
 end
