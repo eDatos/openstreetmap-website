@@ -1,0 +1,27 @@
+@import "parameters";
+
+#edatos-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--edatos-navbar-height);
+  // EDATOS-5831: Bootstrap's $zindex-fixed, the layer a position:fixed bar belongs to. Do NOT raise
+  // it: anything above $zindex-modal-backdrop (1050) leaves the navbar painted over open modals,
+  // offcanvas panels, popovers and tooltips (up to 1080) — and .modal is position:fixed;top:0, so the
+  // body padding does not push it clear. Staying at 1030 is still above everything on the page: OSM's
+  // own ceiling is 1000 (#map-context-menu in common.scss), Leaflet declares nothing higher, and
+  // Bootstrap's dropdown/sticky sit at 1000/1020.
+  z-index: 1030;
+}
+
+body {
+  padding-top: var(--edatos-navbar-height);
+}
+
+.metamac-navbar .dropdown-toggle::after {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  margin: 0 !important;
+}
