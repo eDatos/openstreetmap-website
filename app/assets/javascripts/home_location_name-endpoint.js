@@ -16,7 +16,7 @@ OSM.HomeLocationNameGeocoder = function Endpoint(latInput, lonInput, locationNam
       return;
     }
 
-    const geocodeUrl = "/search/nominatim_reverse_query",
+    const geocodeUrl = OSM.path("/search/nominatim_reverse_query"),
           csrf_param = $("meta[name=csrf-param]").attr("content"),
           csrf_token = $("meta[name=csrf-token]").attr("content"),
           params = new URLSearchParams({

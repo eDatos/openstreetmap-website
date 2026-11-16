@@ -18,7 +18,7 @@ OSM.MapLibre.AttributionControl = class extends maplibregl.AttributionControl {
     // Without the map being loaded, a user is unlikely to have good data-feedback
     if (this._includeReportLink && this._map.loaded()) {
       const reportLink = document.createElement("a");
-      reportLink.href = "/fixthemap";
+      reportLink.href = OSM.path("/fixthemap");
       reportLink.target = "_blank";
       reportLink.rel = "noopener noreferrer";
       reportLink.className = "maplibregl-ctrl-attrib-report-link";
@@ -27,7 +27,7 @@ OSM.MapLibre.AttributionControl = class extends maplibregl.AttributionControl {
     }
 
     const copyrightLink = document.createElement("a");
-    copyrightLink.href = "/copyright";
+    copyrightLink.href = OSM.path("/copyright");
     copyrightLink.textContent = OSM.i18n.t("javascripts.map.openstreetmap_contributors");
 
     attribHTML += OSM.i18n.t("javascripts.map.copyright_text", {
@@ -119,6 +119,6 @@ OSM.MapLibre.AttributionControl = class extends maplibregl.AttributionControl {
       lon: center.lng.toFixed(5),
       zoom: Math.floor(this._map.getZoom())
     });
-    reportLink.href = `/fixthemap?${params.toString()}`;
+    reportLink.href = OSM.path(`/fixthemap?${params.toString()}`);
   }
 };

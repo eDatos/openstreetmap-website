@@ -21,7 +21,7 @@ OSM.NewNote = function (map) {
       errorPanelDetail;
 
   function createNote(location, text) {
-    return fetch("/api/0.6/notes.json", {
+    return fetch(OSM.path("/api/0.6/notes.json"), {
       method: "POST",
       headers: { ...OSM.oauth },
       body: new URLSearchParams({

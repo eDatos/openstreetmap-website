@@ -75,6 +75,9 @@ module ApplicationHelper
       data[:user_home] = { :lat => current_user.home_lat, :lon => current_user.home_lon } if current_user.home_location?
     end
 
+    # EDATOS-5941: deployment path prefix (Passenger's SCRIPT_NAME), read by OSM.basePath() in the JS.
+    data[:base_path] = request.script_name if request.script_name.present?
+
     data[:location] = session[:location] if session[:location]
     data[:oauth_token] = oauth_token.token if oauth_token
 

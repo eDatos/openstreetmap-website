@@ -11,7 +11,7 @@ OSM.MapLibre.showWebGLError = function (container) {
     typeof container === "string" ? document.getElementById(container) : container;
 
   if (containerElement) {
-    fetch("/panes/webgl_error")
+    fetch(OSM.path("/panes/webgl_error"))
       .then(response => response.text())
       .then(html => containerElement.innerHTML = html);
   }

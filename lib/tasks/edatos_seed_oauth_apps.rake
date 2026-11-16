@@ -13,15 +13,19 @@ namespace :oauth do
     seed = lambda do |name:, uid:, scopes:, redirect_uri:, confidential:, secret: nil|
       raise "EDATOS-5926: missing uid for OAuth application #{name.inspect}" if uid.to_s.empty?
 
+      # EDATOS-5941: an existing app is reconciled too, so a changed public URL (redirect_uri) or secret
+      # in the metadata reaches the apidb on the next boot instead of being ignored.
       app = Oauth2Application.find_or_initialize_by(:uid => uid)
-      if app.persisted?
-        puts "[oauth:edatos_seed_apps] #{name}: already present"
-      else
-        app.assign_attributes(:name => name, :scopes => scopes, :redirect_uri => redirect_uri,
-                              :confidential => confidential, :owner => owner)
-        Doorkeeper.config.application_secret_strategy.store_secret(app, :secret, secret) unless secret.to_s.empty?
+      created = app.new_record?
+      app.assign_attributes(:name => name, :scopes => scopes, :redirect_uri => redirect_uri,
+                            :confidential => confidential)
+      app.owner = owner if created
+      Doorkeeper.config.application_secret_strategy.store_secret(app, :secret, secret) unless secret.to_s.empty?
+      if app.changed?
         app.save!
-        puts "[oauth:edatos_seed_apps] #{name}: created"
+        puts "[oauth:edatos_seed_apps] #{name}: #{created ? 'created' : 'updated'}"
+      else
+        puts "[oauth:edatos_seed_apps] #{name}: up to date"
       end
     end
 
