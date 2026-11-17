@@ -44,6 +44,6 @@ namespace :oauth do
     # /authorized). The edatos_oauth_localhost_redirect initializer lets the http://localhost value pass.
     seed.call(:name => "OSMCha", :uid => ENV["OSMCHA_OAUTH_KEY"], :secret => ENV["OSMCHA_OAUTH_SECRET"],
               :confidential => true, :scopes => "read_prefs write_api",
-              :redirect_uri => "#{ENV['OSMCHA_PUBLIC_URL']}/authorized")
+              :redirect_uri => "#{ENV['OSMCHA_PUBLIC_URL'].to_s.chomp('/')}/authorized")
   end
 end
