@@ -94,7 +94,9 @@ OSM.Router = function (map, rts) {
     }
   };
 
-  let currentPath = location.pathname.replace(/(.)\/$/, "$1") + location.search,
+  // EDATOS-5941: routes match app paths without the deployment prefix (OSM.unprefix); history entries
+  // and links keep it (OSM.path).
+  let currentPath = OSM.unprefix(location.pathname).replace(/(.)\/$/, "$1") + location.search,
       currentRoute = routes.recognize(currentPath),
       currentHash = location.hash || OSM.formatHash(map);
 
@@ -113,7 +115,7 @@ OSM.Router = function (map, rts) {
 
   $(window).on("popstate", function (e) {
     if (!e.originalEvent.state) return; // Is it a real popstate event or just a hash change?
-    const path = location.pathname + location.search,
+    const path = OSM.unprefix(location.pathname) + location.search,
           route = routes.recognize(path);
     if (path === currentPath) return;
     currentRoute.run("unload", null, route === currentRoute);
@@ -125,13 +127,14 @@ OSM.Router = function (map, rts) {
   });
 
   router.route = function (url) {
+    url = OSM.unprefix(url);
     const path = url.replace(/#.*/, ""),
           route = routes.recognize(path);
     if (!route) return false;
     currentRoute.run("unload", null, route === currentRoute);
     const state = OSM.parseHash(url);
     map.setState(state);
-    window.history.pushState(state, document.title, url);
+    window.history.pushState(state, document.title, OSM.path(url));
     currentPath = path;
     currentRoute = route;
     currentRoute.run("pushstate", currentPath);
@@ -140,7 +143,7 @@ OSM.Router = function (map, rts) {
   };
 
   router.replace = function (url) {
-    window.history.replaceState(OSM.parseHash(url), document.title, url);
+    window.history.replaceState(OSM.parseHash(url), document.title, OSM.path(url));
   };
 
   router.stateChange = function (state) {
@@ -183,7 +186,7 @@ OSM.Router = function (map, rts) {
   };
 
   router.setCurrentPath = function (path) {
-    currentPath = path;
+    currentPath = OSM.unprefix(path);
     currentRoute = routes.recognize(currentPath);
   };
 
@@ -192,7 +195,7 @@ OSM.Router = function (map, rts) {
     for (const key in event) eventOptions[key] = event[key];
     const clickEvent = new (event.constructor)("click", eventOptions);
     const link = document.createElement("a");
-    link.href = href;
+    link.href = OSM.path(href);
     document.body.appendChild(link);
     link.dispatchEvent(clickEvent);
     document.body.removeChild(link);

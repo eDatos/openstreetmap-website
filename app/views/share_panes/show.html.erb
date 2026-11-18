@@ -40,7 +40,7 @@
       <% end %>
     </ul>
   </div>
-  <form id="export-image" action="/export/finish" method="post" data-turbo="true">
+  <form id="export-image" action="<%= export_finish_path %>" method="post" data-turbo="true">
     <div class="row mb-3">
       <%= label_tag "mapnik_format", t(".format"), :class => "col-auto col-form-label" %>
       <div class="col-auto">
