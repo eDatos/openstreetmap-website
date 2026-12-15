@@ -109,7 +109,8 @@ module RichText
         .wrap(Settings.linkify&.detection_rules)
         .select { |rule| rule.path_template && rule.patterns.is_a?(Array) }
         .flat_map do |rule|
-          expanded_path = "#{rule.host || "#{Settings.server_protocol}://#{Settings.server_url}"}/#{rule.path_template}"
+          # EDATOS-5941: the site root includes the deployment prefix (relative_url_root), if any.
+          expanded_path = "#{rule.host || "#{Settings.server_protocol}://#{Settings.server_url}#{Rails.application.config.relative_url_root}"}/#{rule.path_template}"
           rule.patterns
               .grep(String)
               .map { |pattern| [Regexp.new("(?<=^|#{URL_UNSAFE_CHARS})#{pattern}", Regexp::IGNORECASE, :timeout => 1), expanded_path] }

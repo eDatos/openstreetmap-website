@@ -30,7 +30,7 @@ L.OSM.sidebarPane = function (options, uiClass, buttonTitle, paneTitle) {
     options.sidebar.addPane($ui);
 
     this.loadContent = () =>
-      fetch("/panes/" + uiClass)
+      fetch(OSM.path("/panes/" + uiClass))
         .then(r => r.text())
         .then(html => { $(html).appendTo($ui); })
         .then(this.onContentLoaded);

@@ -125,7 +125,7 @@ OSM.History = function (map) {
       .before($("<div class='changeset-color-hint-bar opacity-75 sticky-top changeset-above-sidebar-viewport'>"))
       .after($("<div class='changeset-color-hint-bar opacity-75 sticky-bottom changeset-below-sidebar-viewport'>"));
 
-    if (location.pathname === "/history") {
+    if (OSM.unprefix(location.pathname) === "/history") {
       setPaginationMapHashes();
     }
   }
@@ -155,7 +155,7 @@ OSM.History = function (map) {
       nextNewList.remove();
     }
 
-    if (location.pathname === "/history") {
+    if (OSM.unprefix(location.pathname) === "/history") {
       setPaginationMapHashes();
     }
   }
@@ -168,7 +168,7 @@ OSM.History = function (map) {
 
   function loadFirstChangesets() {
     const data = new URLSearchParams();
-    const isHistory = location.pathname === "/history";
+    const isHistory = OSM.unprefix(location.pathname) === "/history";
 
     disableChangesetIntersectionObserver();
 
@@ -207,14 +207,14 @@ OSM.History = function (map) {
     e.stopPropagation();
 
     const div = $(this).parents(".changeset_more");
-    const isHistory = location.pathname === "/history";
+    const isHistory = OSM.unprefix(location.pathname) === "/history";
 
     div.find(".pagination").addClass("invisible");
     div.find("[hidden]").prop("hidden", false);
 
     const data = new URLSearchParams();
 
-    if (location.pathname === "/history") {
+    if (OSM.unprefix(location.pathname) === "/history") {
       setBboxFetchData(data);
     }
 
@@ -257,7 +257,7 @@ OSM.History = function (map) {
   }
 
   function moveEndListener() {
-    if (location.pathname === "/history") {
+    if (OSM.unprefix(location.pathname) === "/history") {
       OSM.router.replace("/history" + window.location.hash);
       loadFirstChangesets();
     } else {

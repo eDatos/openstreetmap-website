@@ -14,7 +14,7 @@ $(function () {
   }
 
   function geoSuccess(position) {
-    location = "/edit" + OSM.formatHash({
+    location = OSM.path("/edit") + OSM.formatHash({
       zoom: 17,
       lat: position.coords.latitude,
       lon: position.coords.longitude
@@ -22,6 +22,6 @@ $(function () {
   }
 
   function manualEdit() {
-    location = "/?edit_help=1";
+    location = OSM.path("/?edit_help=1");
   }
 });

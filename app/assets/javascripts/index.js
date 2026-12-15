@@ -34,7 +34,8 @@ $(function () {
   });
 
   OSM.loadSidebarContent = function (path, callback) {
-    let content_path = path;
+    // EDATOS-5941: under the deployment prefix (see OSM.path in osm.js.erb).
+    let content_path = OSM.path(path);
 
     map.setSidebarOverlaid(false);
 
@@ -310,7 +311,7 @@ $(function () {
     "/account/home": OSM.Home
   });
 
-  if (OSM.preferred_editor === "remote" && location.pathname === "/edit") {
+  if (OSM.preferred_editor === "remote" && OSM.unprefix(location.pathname) === "/edit") {
     remoteEditHandler(map.getBounds(), params.object);
     OSM.router.setCurrentPath("/");
   }
@@ -340,7 +341,7 @@ $(function () {
 
     if (OSM.router.route(url.pathname + url.search + url.hash)) {
       e.preventDefault();
-      if (url.pathname !== "/directions") {
+      if (OSM.unprefix(url.pathname) !== "/directions") {
         $("header").addClass("closed");
       }
     }

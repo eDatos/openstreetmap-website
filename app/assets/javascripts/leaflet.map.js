@@ -61,7 +61,7 @@ L.OSM.Map = L.Map.extend({
 
       attribution += OSM.i18n.t("javascripts.map.copyright_text", {
         copyright_link: $("<a>", {
-          href: "/copyright",
+          href: OSM.path("/copyright"),
           text: OSM.i18n.t("javascripts.map.openstreetmap_contributors")
         }).prop("outerHTML")
       });
@@ -146,7 +146,7 @@ L.OSM.Map = L.Map.extend({
       params.mlon = lng;
     }
 
-    let url = location.protocol + "//" + OSM.SERVER_URL + "/";
+    let url = location.protocol + "//" + OSM.SERVER_URL + OSM.path("/");
     const query = new URLSearchParams(params),
           hash = OSM.formatHash(this);
 
@@ -167,7 +167,7 @@ L.OSM.Map = L.Map.extend({
           // and drops the last 4 bits of the full 64 bit Morton code.
           c1 = interlace(x >>> 17, y >>> 17),
           c2 = interlace((x >>> 2) & 0x7fff, (y >>> 2) & 0x7fff);
-    let str = location.protocol + "//" + location.hostname.replace(/^www\.openstreetmap\.org/i, "osm.org") + "/go/";
+    let str = location.protocol + "//" + location.hostname.replace(/^www\.openstreetmap\.org/i, "osm.org") + OSM.path("/go/");
 
     for (let i = 0; i < Math.ceil((zoom + 8) / 3.0) && i < 5; ++i) {
       const digit = (c1 >> (24 - (6 * i))) & 0x3f;

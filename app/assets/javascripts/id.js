@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", function () {
   } else {
     const idContext = iD.coreContext();
     idContext.connection().apiConnections([]);
-    const url = location.protocol + "//" + location.host;
+    // EDATOS-5941: the site root, deployment prefix included: this page lives at <prefix>/id.
+    const url = new URL(".", location.href).href.replace(/\/$/, "");
     idContext.preauth({
       url: url,
       apiUrl: url.replace("www.openstreetmap.org", "api.openstreetmap.org"),

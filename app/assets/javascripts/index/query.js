@@ -212,7 +212,7 @@ OSM.Query = function (map) {
 
           $("<a>")
             .addClass("stretched-link")
-            .attr("href", "/" + element.type + "/" + element.id)
+            .attr("href", OSM.path("/" + element.type + "/" + element.id))
             .data("geometry", featureGeometry(element))
             .text(featureName(element))
             .appendTo($li);
