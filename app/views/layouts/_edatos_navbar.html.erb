@@ -1,0 +1,21 @@
+<%# EDATOS-5829: external eDatos (MetamacNavBar) navbar, injected as an addition above the OSM header. %>
+<%# Container + loader only; the styles live in app/assets/stylesheets/edatos-navbar.scss. Rendered %>
+<%# only when edatos_navbar_url is configured (start.sh renders it from deploy.env EDATOS_NAVBAR_URL). %>
+<% if Settings.key?(:edatos_navbar_url) && Settings.edatos_navbar_url.present? %>
+  <nav id="edatos-navbar"></nav>
+  <script nonce="<%= content_security_policy_nonce %>">
+    (function () {
+      var s = document.createElement("script");
+      s.src = <%= "#{Settings.edatos_navbar_url}/js/metamac-navbar.js".to_json.html_safe %>;
+      s.onload = function () {
+        if (typeof MetamacNavBar !== "undefined") {
+          MetamacNavBar.loadNavbar({ element: "edatos-navbar" });
+        } else {
+          console.warn("Could not load eDatos navbar");
+        }
+      };
+      s.onerror = function () { console.warn("Could not load eDatos navbar"); };
+      document.head.appendChild(s);
+    })();
+  </script>
+<% end %>

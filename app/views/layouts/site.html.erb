@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<%# EDATOS-5774: when the Alisios theme is on, force the light colour scheme for everyone (site + map). %>
+<% alisios_theme = Settings.respond_to?(:alisios_theme) && Settings.alisios_theme %>
+<%= tag.html :lang => I18n.locale,
+             :dir => dir,
+             :data => { :bs_theme => (alisios_theme ? "light" : current_user&.preferred_color_scheme(:site)) } do %>
+  <%= render "layouts/head", :title => @title, :opengraph_properties => @opengraph_properties %>
+  <%= tag.body :class => body_class,
+               :data => { :map_theme => (alisios_theme ? "light" : current_user&.preferred_color_scheme(:map, :site)) } do %>
+    <%# EDATOS-5829: external eDatos navbar above the OSM header (addition, not a replacement) %>
+    <%= render :partial => "layouts/edatos_navbar" %>
+    <%# EDATOS-5774: Alisios app top-header (navy brand bar) below the eDatos navbar, above OSM's header %>
+    <%= render :partial => "layouts/app_top_header" %>
+    <div class="osm-wrapper">
+      <%= render :partial => "layouts/header", :locals => { :hide_signup => @hide_signup } %>
+      <%= render :partial => "layouts/content" %>
+    </div>
+    <% if defined?(Settings.matomo) -%>
+    <noscript><p><%= image_tag "#{request.protocol}#{Settings.matomo['location']}/matomo.php?idsite=#{Settings.matomo['site']}", :class => "matomo", :alt => "" %></p></noscript>
+    <% end -%>
+  <% end %>
+<% end %>

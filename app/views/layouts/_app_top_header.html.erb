@@ -1,0 +1,98 @@
+<%# EDATOS-5774: AppTopHeader — eDatos corporate navbar (ISTAC/eDATOS branding + app title + language/ %>
+<%# user controls), adapted from the eDatos Registries Angular navbar to OSM/Rails. ADDITION rendered %>
+<%# BELOW the external eDatos navbar and ABOVE OSM's own header. Class names match the provided eDatos %>
+<%# CSS; styles live in app/assets/stylesheets/app-top-header.scss (scoped under #app-top-header). %>
+<% if Settings.respond_to?(:alisios_theme) && Settings.alisios_theme %>
+  <nav id="app-top-header" class="navbar navbar-expand-sm">
+    <div class="navbar-content">
+      <div class="navbar-title">
+        <span><%= t "layouts.project_name.title" %></span>
+        <%# EDATOS-5774: navbar-version omitted — OSM has no per-app version string to show here. %>
+      </div>
+
+      <ul class="navbar-nav">
+        <%# EDATOS-5774: language control — keeps OSM's scrollable language modal (#select_language_dialog, %>
+        <%# defined in layouts/_header); the dropdown-toggle caret is styled by the eDatos CSS. %>
+        <li class="nav-item">
+          <button type="button" class="nav-link dropdown-toggle"
+                  data-bs-toggle="modal" data-bs-target="#select_language_dialog"
+                  title="<%= t "layouts.header.select_language" %>">
+            <span class="lang-code"><%= I18n.locale.to_s.upcase %></span>
+          </button>
+        </li>
+
+        <%# EDATOS-5774: user control — avatar + account menu when logged in (mirrors the Angular account %>
+        <%# menu); a login link when logged out (grid launcher dropped, login kept). %>
+        <% if current_user && current_user.id %>
+          <li class="nav-item dropdown">
+            <a class="nav-link user-avatar-link dropdown-toggle" href="javascript:void(0);"
+               id="app-top-header-account-menu" data-bs-toggle="dropdown" aria-expanded="false"
+               title="<%= current_user.display_name %>">
+              <span class="user-avatar" aria-hidden="true"><%= current_user.display_name.to_s.scan(/\p{Alpha}+/).first(2).map { |w| w[0] }.join.upcase %></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="app-top-header-account-menu">
+              <%# EDATOS-5831: this menu is the ONLY entry point left for these pages — they are not in %>
+              <%# secondary_nav_items either — so it mirrors upstream's user menu (layouts/_header), reusing %>
+              <%# its very same routes and i18n keys. Keys are absolute: a relative t(".home") would resolve %>
+              <%# to layouts.app_top_header.home here, which does not exist. %>
+              <li>
+                <%= link_to dashboard_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-speedometer2"></i>
+                  <span><%= t "users.show.my_dashboard" %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to messages_inbox_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-envelope"></i>
+                  <span><%= t "users.show.my messages" %></span>
+                  <span class="badge count-number"><%= number_with_delimiter(current_user.new_messages.size) %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to current_user, :class => "dropdown-item" do %>
+                  <i class="bi bi-person"></i>
+                  <span><%= t "users.show.my profile" %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to account_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-gear"></i>
+                  <span><%= t "users.show.my_account" %></span>
+                <% end %>
+              </li>
+              <li>
+                <%= link_to basic_preferences_path, :class => "dropdown-item" do %>
+                  <i class="bi bi-sliders"></i>
+                  <span><%= t "users.show.my_preferences" %></span>
+                <% end %>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <% if current_user.home_location? %>
+                <li>
+                  <%= link_to account_home_path, :class => "dropdown-item" do %>
+                    <i class="bi bi-house"></i>
+                    <span><%= t "layouts.header.home" %></span>
+                  <% end %>
+                </li>
+              <% end %>
+              <li>
+                <%= link_to logout_path(:referer => request.fullpath), :method => "post", :class => "dropdown-item geolink" do %>
+                  <i class="bi bi-box-arrow-right"></i>
+                  <span><%= t "layouts.header.log_out" %></span>
+                <% end %>
+              </li>
+            </ul>
+          </li>
+        <% else %>
+          <li class="nav-item">
+            <a class="nav-link" href="<%= login_path(:referer => request.fullpath) %>"
+               title="<%= t "layouts.header.log_in" %>">
+              <i class="bi bi-person-circle"></i>
+              <span><%= t "layouts.header.log_in" %></span>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </nav>
+<% end %>

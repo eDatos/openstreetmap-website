@@ -1,0 +1,23 @@
+<%# EDATOS-5806: bare, layout-less page that bounces a clean /login visit straight to
+    CAS. It POSTs to the omniauth request phase (keeping CSRF protection) and submits on parse, before
+    any paint, so the user never sees an intermediate OSM page — the next thing shown is CAS. The
+    <noscript> block is the fallback when JavaScript is disabled. %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <title><%= t("sessions.new.cas_redirecting") %></title>
+</head>
+<body>
+  <%= form_tag(auth_path(:provider => "cas", :referer => params[:referer]), :id => "cas_redirect_form") do %>
+    <noscript>
+      <p><%= t("sessions.new.cas_redirecting") %></p>
+      <%= submit_tag t("sessions.new.cas_prompt") %>
+    </noscript>
+  <% end %>
+  <%= javascript_tag :nonce => true do %>
+    document.getElementById("cas_redirect_form").submit();
+  <% end %>
+</body>
+</html>

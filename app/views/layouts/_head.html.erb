@@ -1,0 +1,40 @@
+<%# locals: (title:, opengraph_properties:) %>
+
+<%= tag.head :data => application_data do %>
+  <%= render "layouts/meta", :title => title, :opengraph_properties => opengraph_properties %>
+  <%= javascript_include_tag "turbo", :type => "module" %>
+  <%= javascript_include_tag "application" %>
+  <%= javascript_include_tag "i18n/#{I18n.locale}" %>
+  <%# EDATOS-5774: Alisios forces the light theme -> always load the manual (data-attr) color-mode %>
+  <%# stylesheet, so OSM's prefers-color-scheme dark rules never apply (see data-bs-theme in site.html.erb). %>
+  <% if (Settings.respond_to?(:alisios_theme) && Settings.alisios_theme) || current_user&.preferred_color_scheme(:site) %>
+    <%= stylesheet_link_tag "screen-manual-#{dir}", :media => "screen" %>
+  <% else %>
+    <%= stylesheet_link_tag "screen-auto-#{dir}", :media => "screen" %>
+  <% end %>
+  <%= stylesheet_link_tag "print-#{dir}", :media => "print" %>
+  <%= stylesheet_link_tag "leaflet-all", :media => "screen, print" %>
+  <%= stylesheet_link_tag "maplibre-gl-all", :media => "screen, print" %>
+  <%# EDATOS-5829: external eDatos navbar styles (only when configured) %>
+  <% if Settings.key?(:edatos_navbar_url) && Settings.edatos_navbar_url.present? %>
+    <%= stylesheet_link_tag "edatos-navbar", :media => "screen" %>
+  <% end %>
+  <%# EDATOS-5774: corporate Alisios theme, linked LAST so it overrides upstream by cascade (only when configured) %>
+  <% if Settings.respond_to?(:alisios_theme) && Settings.alisios_theme %>
+    <%# EDATOS-5831: eDatos design-system tokens (the --edatos-* custom properties, plus the Open Sans %>
+    <%# @font-face rules). External sheet, hence an absolute URL instead of an asset name. It goes %>
+    <%# FIRST of the three: it is the base layer alisios.scss and app-top-header.scss derive from, so %>
+    <%# whatever alisios.scss redeclares afterwards reads as a deliberate local override. %>
+    <% if Settings.key?(:edatos_theme_css_url) && Settings.edatos_theme_css_url.present? %>
+      <%= stylesheet_link_tag Settings.edatos_theme_css_url, :media => "screen" %>
+    <% end %>
+    <%= stylesheet_link_tag "alisios", :media => "screen" %>
+    <%# EDATOS-5774: AppTopHeader navy bar styles (built on the tokens above) %>
+    <%= stylesheet_link_tag "app-top-header", :media => "screen" %>
+  <% end %>
+  <%= yield :head %>
+  <%= yield :auto_discovery_link_tag %>
+  <%= csrf_meta_tag %>
+  <%= csp_meta_tag %>
+  <title><%= "#{title} | " if title %><%= t "layouts.project_name.title" %></title>
+<% end %>

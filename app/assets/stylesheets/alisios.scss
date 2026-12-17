@@ -1,0 +1,267 @@
+// EDATOS-5774: corporate "Alisios" (ISTAC/eDatos) theme for OSM's own UI, applied through Bootstrap's
+// --bs-*. ADDITION: linked LAST from _head.html.erb (Settings.alisios_theme). Never touch #edatos-navbar.
+
+// --- Locally declared values ----------------------------------------------------------------------
+// EDATOS-5831: every colour, font and spacing comes from the external eDatos sheet (--edatos-*, linked
+// before this file via Settings.edatos_theme_css_url), nearest step where inexact; only gaps live here.
+:root {
+  /* EDATOS-5831: the sheet's semantic primary scale has only 100/50/10/5 and app-top-header.scss needs
+     this intermediate step. Drop it once the sheet publishes -25 (linked first, so it would lose). */
+  --edatos-color-primary-25: var(--edatos-color-gray-40);
+
+  /* EDATOS-5831: heights of the three stacked bars (eDatos navbar / AppTopHeader / OSM's own header);
+     the sheet has no height token. app-top-header.scss and edatos-navbar.scss read them. */
+  --alisios-header-height: 45px;
+  --app-top-header-height: 45px;
+  --edatos-navbar-height: 70px;
+}
+
+// --- Force the LIGHT theme everywhere -------------------------------------------------------------
+// EDATOS-5831: nearest published token per Bootstrap role; hover takes -50, there is no darker navy.
+// The *-rgb triplets colour plain <a> and stay literal: CSS cannot split a var() into r, g, b tokens.
+@mixin alisios-light {
+  color-scheme: light;
+  --bs-body-bg: var(--edatos-color-gray-5);
+  --bs-body-color: var(--edatos-color-gray-80);
+  --bs-emphasis-color: var(--edatos-color-black-100);
+  --bs-emphasis-color-rgb: 0, 0, 0; // --edatos-color-black-100
+  --bs-secondary-color: var(--edatos-color-gray-60);
+  --bs-secondary-bg: var(--edatos-color-gray-10);
+  --bs-tertiary-color: var(--edatos-color-gray-40);
+  --bs-tertiary-bg: var(--edatos-color-gray-5);
+  --bs-border-color: var(--edatos-color-gray-10);
+
+  --bs-primary: var(--edatos-color-dark-blue-100);
+  --bs-primary-rgb: 0, 70, 120; // --edatos-color-dark-blue-100
+  --bs-link-color: var(--edatos-color-dark-blue-100);
+  --bs-link-color-rgb: 0, 70, 120; // --edatos-color-dark-blue-100
+  --bs-link-hover-color: var(--edatos-color-dark-blue-50);
+  --bs-link-hover-color-rgb: 77, 126, 160; // --edatos-color-dark-blue-50
+
+  --bs-font-sans-serif: var(--edatos-font-family);
+}
+
+:root { @include alisios-light; }
+[data-bs-theme="dark"] { @include alisios-light; }
+@media (prefers-color-scheme: dark) {
+  :root { @include alisios-light; }
+}
+
+.osm-wrapper {
+  margin: var(--edatos-spacing-y-lg);
+  position: relative;
+  height: calc(100vh - var(--alisios-header-height) - var(--edatos-navbar-height) - var(--edatos-spacing-y-lg)*2);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0px 0px 10px 0px var(--edatos-color-gray-20);
+
+  header {
+    min-height: 75px;
+  }
+}
+
+.map-layout #content,
+.site-edit #content {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// EDATOS-5831: hover fills with the primary step, pressed drops to -50 (see the light-theme mixin).
+.btn-primary,
+.btn-outline-primary,
+.btn-secondary,
+.btn-outline-secondary {
+  --bs-btn-bg: var(--edatos-color-white-100);
+  --bs-btn-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-bg: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-color: var(--edatos-color-white-100);
+  --bs-btn-active-bg: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-border-color: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-color: var(--edatos-color-white-100);
+  --bs-btn-disabled-bg: var(--edatos-color-white-100);
+  --bs-btn-disabled-border-color: var(--edatos-color-dark-blue-10);
+  --bs-btn-disabled-color: var(--edatos-color-dark-blue-10);
+}
+
+nav.primary #edit_tab .btn-outline-primary {
+  --bs-btn-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-bg: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-border-color: var(--edatos-color-dark-blue-100);
+  --bs-btn-hover-color: var(--edatos-color-white-100);
+  --bs-btn-active-bg: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-border-color: var(--edatos-color-dark-blue-50);
+  --bs-btn-active-color: var(--edatos-color-white-100);
+}
+
+nav.primary .show > .btn-outline-primary.dropdown-toggle {
+  background-color: var(--edatos-color-dark-blue-100);
+  border-color: var(--edatos-color-dark-blue-100);
+}
+
+// EDATOS-5831: expanded dropdown panel (Figma 14217:3895) snapped to the nearest spacing step: padding
+// 10px → -sm, row gap 5px → -y-xs, row padding 3px → -y-2xs. Row/line heights and the shadow: no token.
+@mixin alisios-dropdown-panel {
+  box-sizing: border-box;
+  padding: var(--edatos-spacing-y-sm) var(--edatos-spacing-x-sm);
+  background-color: var(--edatos-color-white-100);
+  border: var(--edatos-border-width-xs) solid var(--edatos-color-dark-blue-100);
+  border-radius: var(--edatos-border-radius-sm);
+  --bs-box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+  box-shadow: var(--bs-box-shadow);
+  font-family: var(--edatos-font-family);
+  color: var(--edatos-color-dark-blue-100);
+}
+
+@mixin alisios-dropdown-row {
+  min-height: 26px;
+  padding: var(--edatos-spacing-y-2xs);
+  border-radius: var(--edatos-border-radius-xs);
+  color: var(--edatos-color-dark-blue-100);
+  font-size: var(--edatos-font-size-sm);
+  font-weight: var(--edatos-font-weight-light);
+  line-height: 20px;
+}
+
+@mixin alisios-dropdown-row-selected {
+  background-color: var(--edatos-color-dark-blue-5);
+  color: var(--edatos-color-dark-blue-100);
+  font-weight: var(--edatos-font-weight-regular);
+}
+
+@mixin alisios-dropdown-row-disabled {
+  background-color: transparent;
+  color: var(--edatos-color-dark-blue-25);
+}
+
+@mixin alisios-dropdown-heading {
+  padding: 0 var(--edatos-spacing-y-2xs);
+  color: var(--edatos-color-dark-blue-100);
+  font-size: var(--edatos-font-size-sm);
+  font-weight: var(--edatos-font-weight-semibold);
+  line-height: 16px;
+}
+
+.dropdown-menu:not(#app-top-header *, #edatos-navbar *, .metamac-navbar *) {
+  @include alisios-dropdown-panel;
+
+  --bs-dropdown-bg: var(--edatos-color-white-100);
+  --bs-dropdown-border-color: var(--edatos-color-dark-blue-100);
+  --bs-dropdown-border-width: var(--edatos-border-width-xs);
+  --bs-dropdown-border-radius: var(--edatos-border-radius-sm);
+  --bs-dropdown-inner-border-radius: var(--edatos-border-radius-xs);
+  --bs-dropdown-padding-x: var(--edatos-spacing-x-sm);
+  --bs-dropdown-padding-y: var(--edatos-spacing-y-sm);
+  --bs-dropdown-item-padding-x: var(--edatos-spacing-y-2xs);
+  --bs-dropdown-item-padding-y: var(--edatos-spacing-y-2xs);
+  --bs-dropdown-font-size: var(--edatos-font-size-sm);
+  --bs-dropdown-color: var(--edatos-color-dark-blue-100);
+  --bs-dropdown-link-color: var(--edatos-color-dark-blue-100);
+  --bs-dropdown-link-hover-color: var(--edatos-color-dark-blue-100);
+  --bs-dropdown-link-hover-bg: var(--edatos-color-dark-blue-5);
+  --bs-dropdown-link-active-color: var(--edatos-color-dark-blue-100);
+  --bs-dropdown-link-active-bg: var(--edatos-color-dark-blue-5);
+  --bs-dropdown-link-disabled-color: var(--edatos-color-dark-blue-25);
+  --bs-dropdown-header-color: var(--edatos-color-dark-blue-100);
+
+  .dropdown-item {
+    @include alisios-dropdown-row;
+  }
+
+  .dropdown-item:hover,
+  .dropdown-item:focus,
+  .dropdown-item:active,
+  .dropdown-item.active {
+    @include alisios-dropdown-row-selected;
+  }
+
+  .dropdown-item.disabled,
+  .dropdown-item:disabled {
+    @include alisios-dropdown-row-disabled;
+  }
+
+  .dropdown-header {
+    @include alisios-dropdown-heading;
+  }
+
+  > li + li,
+  > .dropdown-item + .dropdown-item {
+    margin-top: var(--edatos-spacing-y-xs);
+  }
+}
+
+
+select.form-select {
+  appearance: base-select;
+
+  &::picker-icon {
+    display: none;
+  }
+
+  &::picker(select) {
+    appearance: base-select;
+    @include alisios-dropdown-panel;
+  }
+
+  optgroup {
+    @include alisios-dropdown-heading;
+  }
+
+  option {
+    @include alisios-dropdown-row;
+
+    &::checkmark {
+      display: none;
+    }
+
+    &:hover,
+    &:checked {
+      @include alisios-dropdown-row-selected;
+    }
+
+    &:disabled {
+      @include alisios-dropdown-row-disabled;
+    }
+  }
+
+  optgroup > option,
+  option + option {
+    margin-top: var(--edatos-spacing-y-xs);
+  }
+}
+
+header nav.secondary .nav-link {
+  color: var(--edatos-color-dark-blue-100) !important;
+  font-size: var(--edatos-font-size-xs); // 12px
+}
+header nav.secondary .nav-link:hover,
+header nav.secondary .nav-link.active {
+  color: var(--edatos-color-dark-blue-50) !important;
+}
+
+header h1 {
+  height: var(--alisios-header-height);
+}
+header > .d-flex,
+header #edit_tab {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.count-number {
+  background-color: var(--edatos-color-dark-blue-10);
+  color: var(--edatos-color-dark-blue-100);
+}
+
+.leaflet-control.active .control-button {
+  background-color: var(--edatos-color-dark-blue-100);
+}
+
+.donate-attr {
+  color: var(--edatos-color-dark-blue-100) !important;
+}
